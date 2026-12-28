@@ -8,13 +8,12 @@ import { ResendForm } from '@/components/resend-form';
 import { Button, buttonClass } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api';
+import { readLinkToken } from '@/lib/link-token';
 import { useClientValue } from '@/lib/use-client-value';
 import { useSubmit } from '@/lib/use-submit';
 
-const readToken = () => window.location.hash.slice(1);
-
 export function VerifyEmail() {
-  const token = useClientValue(readToken);
+  const token = useClientValue(readLinkToken);
   const [done, setDone] = useState(false);
   // Butuh satu klik, supaya pemindai tautan di layanan email tidak memakainya lebih dulu.
   const { onSubmit, pending, error, message } = useSubmit(async () => {

@@ -8,13 +8,12 @@ import { Button, buttonClass } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
 import { api, ApiError } from '@/lib/api';
+import { readLinkToken } from '@/lib/link-token';
 import { useClientValue } from '@/lib/use-client-value';
 import { useSubmit } from '@/lib/use-submit';
 
-const readToken = () => window.location.hash.slice(1);
-
 export function ResetPassword() {
-  const token = useClientValue(readToken);
+  const token = useClientValue(readLinkToken);
   const [done, setDone] = useState(false);
   const { onSubmit, pending, error, fields, message } = useSubmit(async ({ password, repeat }) => {
     if (password !== repeat) throw new ApiError(400, 'VALIDATION', '', { repeat: 'Belum sama dengan kata sandi di atas.' });
