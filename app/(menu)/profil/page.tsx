@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Placeholder } from '@/components/placeholder';
+import { Profile } from './profile';
 
 export const metadata: Metadata = { title: 'Profil' };
 
 export default function Page() {
-  return <Placeholder title="Profil" />;
+  return <Profile />;
 }

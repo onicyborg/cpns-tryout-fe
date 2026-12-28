@@ -4,6 +4,7 @@ import { BookOpen, History, House, Settings, Timer, User, type LucideIcon } from
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from './logo';
+import { useUser } from './user-provider';
 
 type Item = { href: string; label: string; icon: LucideIcon };
 const MENU: Item[] = [
@@ -25,7 +26,8 @@ const row = (active: boolean) =>
     active ? 'bg-indigo-muda font-bold text-indigo' : 'font-medium text-abu hover:bg-latar'
   }`;
 
-export function Sidebar({ name, isAdmin = false }: { name?: string; isAdmin?: boolean }) {
+export function Sidebar() {
+  const { name, role } = useUser();
   const isActive = useIsActive();
   const link = ({ href, label, icon: Icon }: Item) => (
     <Link key={href} href={href} aria-current={isActive(href) ? 'page' : undefined} className={row(isActive(href))}>
@@ -38,13 +40,13 @@ export function Sidebar({ name, isAdmin = false }: { name?: string; isAdmin?: bo
       <Link href="/beranda" className="mx-3 mb-6 self-start"><Logo /></Link>
       <nav aria-label="Menu utama" className="flex grow flex-col gap-1">
         {MENU.map(link)}
-        {isAdmin && <div className="mt-4 border-t border-garis pt-4">{link(ADMIN)}</div>}
+        {role === 'ADMIN' && <div className="mt-4 border-t border-garis pt-4">{link(ADMIN)}</div>}
         <Link href={PROFILE.href} aria-current={isActive(PROFILE.href) ? 'page' : undefined} className={`${row(isActive(PROFILE.href))} mt-auto`}>
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo font-semibold text-putih">
-            {name ? name.charAt(0).toUpperCase() : <User size={18} />}
+            {name.charAt(0).toUpperCase()}
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-semibold">{name ?? 'Profil'}</span>
+            <span className="block truncate font-semibold">{name}</span>
             <span className="block text-kecil font-normal text-abu">Profil dan akun</span>
           </span>
         </Link>

@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { BottomNav, Sidebar } from '@/components/navigation';
+import { UserProvider } from '@/components/user-provider';
 
 export default function MenuLayout({ children }: { children: React.ReactNode }) {
   return (
+    <UserProvider>
     <div className="lg:flex">
       <a href="#isi" className="sr-only z-20 rounded-tombol bg-putih px-4 py-2 font-semibold text-indigo focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Langsung ke isi
@@ -20,5 +22,6 @@ export default function MenuLayout({ children }: { children: React.ReactNode }) 
       </div>
       <BottomNav />
     </div>
+    </UserProvider>
   );
 }
