@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Placeholder } from '@/components/placeholder';
+import { HistoryView } from './history';
 
 export const metadata: Metadata = { title: 'Riwayat' };
 
 export default function Page() {
-  return <Placeholder title="Riwayat" />;
+  return <HistoryView />;
 }

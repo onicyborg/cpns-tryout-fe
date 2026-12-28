@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Placeholder } from '@/components/placeholder';
+import { ChooseTryout } from './choose';
 
-export const metadata: Metadata = { title: 'Tryout' };
+export const metadata: Metadata = { title: 'Pilih tryout' };
 
 export default function Page() {
-  return <Placeholder title="Tryout" />;
+  return <ChooseTryout />;
 }

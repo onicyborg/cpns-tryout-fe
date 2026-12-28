@@ -2,7 +2,7 @@
 
 import { ServerCrash } from 'lucide-react';
 import { createContext, useContext, useEffect } from 'react';
-import useSWR, { SWRConfig } from 'swr';
+import useSWR, { mutate, SWRConfig } from 'swr';
 import { ApiError, get } from '@/lib/api';
 import { StatusPage } from './status-page';
 import { Button } from './ui/button';
@@ -16,11 +16,16 @@ export function useUser() {
   return user;
 }
 
+/** Sesi yang berakhir di halaman mana pun membuat Gate mengarahkan ke halaman masuk. */
+const onError = (e: unknown, key: string) => {
+  if (key !== '/me' && e instanceof ApiError && e.status === 401) void mutate('/me');
+};
+
 const shouldRetry = (e: unknown) => !(e instanceof ApiError) || e.status === 0 || e.status >= 500;
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   return (
-    <SWRConfig value={{ fetcher: get, shouldRetryOnError: shouldRetry, errorRetryCount: 5 }}>
+    <SWRConfig value={{ fetcher: get, shouldRetryOnError: shouldRetry, errorRetryCount: 5, onError }}>
       <Gate>{children}</Gate>
     </SWRConfig>
   );

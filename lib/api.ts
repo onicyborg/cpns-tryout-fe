@@ -1,3 +1,5 @@
+import { syncClock } from './clock';
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -13,11 +15,13 @@ const offline = () => new ApiError(0, 'OFFLINE', 'Tidak tersambung ke server. Pe
 
 async function send(method: string, path: string, body?: unknown) {
   try {
-    return await fetch(`/api/v1${path}`, {
+    const res = await fetch(`/api/v1${path}`, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+    syncClock(res.headers.get('date'));
+    return res;
   } catch {
     throw offline();
   }

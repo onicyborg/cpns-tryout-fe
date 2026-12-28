@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 
 const base =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-tombol px-4 py-2 font-semibold transition-colors ' +
-  'disabled:pointer-events-none disabled:border-garis disabled:bg-garis disabled:text-abu';
+  'disabled:cursor-not-allowed disabled:hover:bg-garis disabled:border-garis disabled:bg-garis disabled:text-abu';
 const variants = {
   utama: 'bg-indigo text-putih hover:bg-indigo-gelap',
   kedua: 'border border-batas bg-putih text-indigo hover:bg-indigo-muda',

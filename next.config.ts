@@ -3,8 +3,8 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
-  // Lencana development jangan menutupi menu bawah dan Profil.
-  devIndicators: { position: 'top-right' },
+  // Lencana development menutupi tombol Selesai ujian dan menu bawah.
+  devIndicators: false,
   turbopack: { root: import.meta.dirname },
   async headers() {
     return [

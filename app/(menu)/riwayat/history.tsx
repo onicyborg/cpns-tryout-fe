@@ -1,0 +1,97 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { Loaded } from '@/components/loaded';
+import { MoreButton } from '@/components/more-button';
+import { Points, VerdictTag } from '@/components/tryout-rows';
+import { buttonClass } from '@/components/ui/button';
+import { Panel } from '@/components/ui/panel';
+import { Segmented } from '@/components/ui/segmented';
+import { Cell, Row, Table } from '@/components/ui/table';
+import { formatDate, MODES } from '@/lib/format';
+import type { Mode, PracticeRow, TryoutRow } from '@/lib/types';
+import { usePages } from '@/lib/use-pages';
+
+const FILTERS = [['', 'Semua'], ['FULL', 'Simulasi'], ['TWK', 'TWK'], ['TIU', 'TIU'], ['TKP', 'TKP']] as const;
+const linkClass = 'inline-flex min-h-11 items-center rounded-tombol font-semibold text-indigo hover:underline';
+
+export function HistoryView() {
+  const [kind, setKind] = useState<'TRYOUT' | 'PRACTICE'>('TRYOUT');
+  return (
+    <>
+      <h1 className="mb-5 text-judul">Riwayat</h1>
+      <div className="mb-5"><Segmented full label="Jenis riwayat" value={kind} onChange={setKind} options={[['TRYOUT', 'Tryout'], ['PRACTICE', 'Latihan kategori']]} /></div>
+      {kind === 'TRYOUT' ? <Tryouts /> : <Practices />}
+    </>
+  );
+}
+
+function Tryouts() {
+  const [mode, setMode] = useState<Mode | ''>('');
+  const { swr, items, more, loadingMore } = usePages<TryoutRow>(`/history?kind=TRYOUT${mode && `&mode=${mode}`}`);
+  return (
+    <>
+      <div role="group" aria-label="Saring menurut mode" className="mb-5 flex flex-wrap gap-2">
+        {FILTERS.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className={`min-h-11 rounded-tombol border px-3 font-medium ${mode === value ? 'border-indigo bg-indigo text-putih' : 'border-batas bg-putih hover:bg-indigo-muda'}`}>{label}</button>
+        ))}
+      </div>
+      <Loaded swr={swr}>
+        {() => items.length ? (
+          <>
+            <Table head={['Tanggal', 'Mode', 'Nilai', 'Status', '']}>
+              {items.map(({ id, mode, finishedAt, scores }) => (
+                <Row key={id}>
+                  <Cell className="max-lg:order-2 max-lg:w-full max-lg:text-kecil max-lg:text-abu">{formatDate(finishedAt)}</Cell>
+                  <Cell className="font-semibold max-lg:order-1 max-lg:grow">{MODES[mode]}</Cell>
+                  <Cell className="max-lg:order-1"><Points {...scores} /></Cell>
+                  <Cell className="max-lg:order-3 max-lg:grow"><VerdictTag scores={scores} /></Cell>
+                  <Cell className="max-lg:order-4"><Link href={`/riwayat/${id}`} aria-label={`Lihat hasil ${MODES[mode]}, ${formatDate(finishedAt)}`} className={linkClass}>Lihat hasil</Link></Cell>
+                </Row>
+              ))}
+            </Table>
+            <MoreButton more={more} loading={loadingMore} />
+          </>
+        ) : (
+          <Empty title={mode ? `Belum ada ${MODES[mode]} yang selesai` : 'Belum ada tryout yang selesai'} text="Hasil dan pembahasannya muncul di sini setelah kamu menyelesaikan satu tryout." href="/tryout" action="Pilih tryout" />
+        )}
+      </Loaded>
+    </>
+  );
+}
+
+function practiceResult({ status, answered, questions, scores, category }: PracticeRow) {
+  if (status === 'ACTIVE' || !scores) return `Soal ${Math.min(answered + 1, questions)} dari ${questions}`;
+  return category.subtest === 'TKP' ? `${scores.points} dari ${scores.max} poin` : `${scores.correct} dari ${scores.questions} benar`;
+}
+
+function Practices() {
+  const { swr, items, more, loadingMore } = usePages<PracticeRow>('/history?kind=PRACTICE');
+  return (
+    <Loaded swr={swr}>
+      {() => items.length ? (
+        <>
+          <Table head={['Tanggal', 'Kategori', 'Subtes', 'Hasil', '']}>
+            {items.map((row) => (
+              <Row key={row.id}>
+                <Cell className="max-lg:order-2 max-lg:text-kecil max-lg:text-abu">{formatDate(row.startedAt)}</Cell>
+                <Cell className="font-semibold max-lg:order-1 max-lg:w-full">{row.category.name}</Cell>
+                <Cell className="max-lg:order-2 max-lg:grow max-lg:text-kecil max-lg:text-abu">{row.category.subtest}</Cell>
+                <Cell className="tabular-nums max-lg:order-3 max-lg:grow">{practiceResult(row)}</Cell>
+                <Cell className="max-lg:order-4"><Link href={`/latihan/${row.id}`} aria-label={`${row.status === 'ACTIVE' ? 'Lanjutkan' : 'Lihat'} latihan ${row.category.name}`} className={linkClass}>{row.status === 'ACTIVE' ? 'Lanjutkan' : 'Lihat'}</Link></Cell>
+              </Row>
+            ))}
+          </Table>
+          <MoreButton more={more} loading={loadingMore} />
+        </>
+      ) : (
+        <Empty title="Belum ada latihan" text="Pilih satu kategori di Materi, lalu kerjakan 10 soalnya." href="/materi" action="Buka Materi" />
+      )}
+    </Loaded>
+  );
+}
+
+const Empty = ({ title, text, href, action }: { title: string; text: string; href: string; action: string }) => (
+  <Panel><h2 className="text-bagian">{title}</h2><p className="mt-2 mb-4">{text}</p><Link href={href} className={buttonClass()}>{action}</Link></Panel>
+);
