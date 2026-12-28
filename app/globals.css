@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+/* Warna, huruf, dan bentuk dari brand-identity/BRAND_IDENTITY.md bagian 4–6. */
+@theme {
+  --color-*: initial;
+  --color-tinta: #1b2140;
+  --color-indigo: #3b3fbf;
+  --color-indigo-gelap: #2e3199;
+  --color-indigo-muda: #edeefa;
+  /* Kuning khusus penanda cara cepat. */
+  --color-kuning: #f5c93b;
+  --color-kuning-muda: #fff6d6;
+  --color-latar: #f7f7fc;
+  --color-putih: #ffffff;
+  --color-garis: #dddfec;
+  --color-batas: #8086a3;
+  --color-abu: #555b78;
+  --color-hijau: #177245;
+  --color-hijau-muda: #e6f4ec;
+  --color-merah: #c62f36;
+  --color-merah-muda: #fdecec;
+  --color-merah-teks: #b3262d;
+
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-judul: 28px;
+  --text-judul--line-height: 36px;
+  --text-judul--font-weight: 700;
+  --text-bagian: 18px;
+  --text-bagian--line-height: 26px;
+  --text-bagian--font-weight: 700;
+  --text-soal: 18px;
+  --text-soal--line-height: 28px;
+  --text-soal--font-weight: 500;
+  --text-isi: 16px;
+  --text-isi--line-height: 26px;
+  --text-kecil: 13px;
+  --text-kecil--line-height: 20px;
+  --text-angka: 28px;
+  --text-angka--line-height: 32px;
+  --text-angka--font-weight: 700;
+
+  --radius-*: initial;
+  --radius-tombol: 8px;
+  --radius-panel: 12px;
+}
+
+@layer base {
+  body {
+    @apply bg-latar text-tinta text-isi font-sans;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-indigo);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
