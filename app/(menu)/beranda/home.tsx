@@ -25,7 +25,7 @@ function Content({ home: { active, recent, weakest, examStartsOn, minutes, subte
   const days = daysUntil(examStartsOn);
   const isNew = !active && !recent.length;
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[5fr_3fr]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
       <div className="space-y-5">
         {active && <ActivePanel active={active} />}
         {isNew && (

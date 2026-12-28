@@ -19,7 +19,7 @@ export function MaterialView({ code }: { code: string }) {
   const { data: categories } = useSWR<Category[]>('/categories');
   const swr = useSWR<Data>(`/categories/${encodeURIComponent(code)}`);
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[220px_minmax(0,1fr)]">
       <nav aria-label="Kategori materi" className="sticky top-8 max-h-[calc(100dvh-64px)] overflow-y-auto max-xl:hidden">
         <Link href="/materi" className="inline-block rounded-tombol py-1 text-bagian hover:text-indigo">Materi</Link>
         {(['TWK', 'TIU', 'TKP'] satisfies Subtest[]).map((subtest) => (

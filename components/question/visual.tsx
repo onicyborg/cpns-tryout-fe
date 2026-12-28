@@ -83,7 +83,7 @@ function Sequence({ visual: { terms, answer, answerAt, rows }, step }: { visual:
   const all = terms.includes('?') ? terms : [...terms, '?'];
   const done = step >= answerAt;
   return (
-    <div className="mx-auto grid w-fit gap-x-2 sm:gap-x-3" style={{ gridTemplateColumns: `repeat(${all.length * 2}, minmax(${all.length > 8 ? 18 : 22}px, 28px))` }}>
+    <div className="mx-auto grid w-fit gap-x-1 sm:gap-x-3" style={{ gridTemplateColumns: `repeat(${all.length * 2}, minmax(16px, 28px))` }}>
       {all.map((term, i) => (
         <span
           key={i}

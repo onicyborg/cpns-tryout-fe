@@ -18,7 +18,7 @@ type Props = { review: Review; answer: Letter | null; label: string; tag?: React
 export function ReviewView({ review, answer, label, tag, below }: Props) {
   const { category, material, weights, explanation, steps, quickTip, trap, source, revised, code } = review;
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[3fr_4fr]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]">
       <div className="space-y-4">
         <Panel>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
