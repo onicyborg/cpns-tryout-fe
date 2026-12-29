@@ -24,7 +24,7 @@ export function VisualView({ visual, step }: Props) {
     if (step === 0 || active.length) box.scrollTo({ left: right - box.clientWidth + 24, behavior });
   }, [step]);
   return (
-    <div ref={root} aria-hidden className="overflow-x-auto rounded-tombol bg-latar p-4 lg:p-6">
+    <div ref={root} aria-hidden className="overflow-x-auto rounded-tombol bg-latar px-2 py-4 sm:px-4 lg:p-6">
       <Content visual={visual} step={step} />
     </div>
   );
@@ -53,8 +53,8 @@ function Content({ visual, step }: Props) {
             {visual.rows.map((row, r) => (
               <tr key={r}>
                 {row.map((cell, c) => (
-                  <td key={c} className={`min-w-14 rounded-tombol border-2 ${cell.image ? 'p-1' : 'px-1.5 py-2 sm:px-3'} ${row.length > 2 ? 'max-sm:text-kecil' : ''} font-bold transition-colors duration-300 ${cell.mark && cell.mark <= step ? 'border-hijau bg-hijau-muda text-hijau' : cell.at <= step ? boxTone(cell.at, step) : 'border-garis bg-putih'}`}>
-                    {cell.image ? <Crop {...cell.image} visible={cell.at <= step} /> : <span className={reveal(cell.at <= step)}>{cell.text}</span>}
+                  <td key={c} className={`rounded-tombol border-2 ${row.length > 3 ? 'sm:min-w-14' : 'min-w-14'} ${cell.image ? 'p-1' : row.length > 3 ? 'px-1 py-2 sm:px-3' : 'px-1.5 py-2 sm:px-3'} ${row.length > 2 ? 'max-sm:text-kecil' : ''} font-bold transition-colors duration-300 ${cell.mark && cell.mark <= step ? 'border-hijau bg-hijau-muda text-hijau' : cell.at <= step ? boxTone(cell.at, step) : 'border-garis bg-putih'}`}>
+                    {cell.image ? <Crop {...cell.image} visible={cell.at <= step} small={row.length > 3} /> : <span className={reveal(cell.at <= step)}>{cell.text}</span>}
                   </td>
                 ))}
               </tr>
@@ -130,10 +130,10 @@ function Sequence({ visual: { terms, answer, answerAt, rows }, step }: { visual:
 }
 
 /** Satu panel yang dipotong dari gambar soal. Sebelum gilirannya, tempatnya berisi tanda tanya. */
-function Crop({ hash, size: [width, height], box, visible }: CellImage & { visible: boolean }) {
+function Crop({ hash, size: [width, height], box, visible, small }: CellImage & { visible: boolean; small: boolean }) {
   const [x, y, w, h] = box;
   return (
-    <span className="relative mx-auto grid size-14 sm:size-16 place-items-center">
+    <span className={`relative mx-auto grid place-items-center sm:size-16 ${small ? 'size-12' : 'size-14'}`}>
       <span className={`absolute ${reveal(!visible)}`}>?</span>
       <svg viewBox={box.join(' ')} className={`size-full rounded-sm ${reveal(visible)}`}>
         {/* svg dalam memotong tepat di kotaknya, supaya panel sebelah tidak ikut terlihat kalau panelnya tidak persegi */}
