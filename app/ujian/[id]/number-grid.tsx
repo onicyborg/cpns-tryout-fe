@@ -1,16 +1,22 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import type { Letter } from '@/lib/types';
 
 const SIZE = 40;
-type Props = { total: number; answers: Record<number, Letter>; current: number; onPick: (position: number) => void };
+type Props = { total: number; answers: Record<number, Letter>; marks: number[]; current: number; onPick: (position: number) => void };
 
-export function NumberGrid({ total, answers, current, onPick }: Props) {
+const Mark = ({ className = '' }: { className?: string }) => (
+  <span className={`grid size-[18px] place-items-center rounded-full bg-tinta text-kartu ${className}`}><Flag aria-hidden size={10} strokeWidth={2.5} fill="currentColor" /></span>
+);
+
+export function NumberGrid({ total, answers, marks, current, onPick }: Props) {
   const [group, setGroup] = useState(Math.floor((current - 1) / SIZE));
   const groups = Math.ceil(total / SIZE);
   const first = group * SIZE + 1;
+  const nextMark = marks.find((n) => n > current) ?? marks.find((n) => n !== current);
   const last = Math.min(first + SIZE - 1, total);
   const step = (label: string, by: number, Icon: typeof ChevronLeft) => (
     <button
@@ -38,20 +44,23 @@ export function NumberGrid({ total, answers, current, onPick }: Props) {
             <button
               type="button"
               aria-current={n === current ? 'true' : undefined}
-              aria-label={`Nomor ${n}, ${answers[n] ? `dijawab ${answers[n]}` : 'belum dijawab'}`}
+              aria-label={`Nomor ${n}, ${answers[n] ? `dijawab ${answers[n]}` : 'belum dijawab'}${marks.includes(n) ? ', ragu-ragu' : ''}`}
               onClick={() => onPick(n)}
-              className={`grid h-11 w-full place-content-center rounded-tombol text-kecil leading-[17px] font-semibold text-putih tabular-nums transition-colors ${answers[n] ? 'bg-hijau-kuat' : 'bg-merah-kuat'} ${n === current ? 'outline-3 outline-offset-1 outline-tinta' : ''}`}
+              className={`relative grid h-11 w-full place-content-center rounded-tombol text-kecil leading-[17px] font-semibold text-putih tabular-nums transition-colors ${answers[n] ? 'bg-hijau-kuat' : 'bg-merah-kuat'} ${n === current ? 'outline-3 outline-offset-1 outline-tinta' : ''}`}
             >
               <span>{n}</span>
               {answers[n] && <span>{answers[n]}</span>}
+              {marks.includes(n) && <Mark className="absolute -top-1 -right-1" />}
             </button>
           </li>
         ))}
       </ol>
-      <p className="mt-4 flex gap-4 text-kecil text-abu">
+      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-kecil text-abu">
         <span className="flex items-center gap-2"><span className="size-4 rounded-sm bg-merah-kuat" />Belum dijawab</span>
         <span className="flex items-center gap-2"><span className="size-4 rounded-sm bg-hijau-kuat" />Sudah dijawab</span>
+        <span className="flex items-center gap-2"><Mark />Ragu-ragu{marks.length > 0 && `: ${marks.length} soal`}</span>
       </p>
+      {nextMark && <Button variant="kedua" className="mt-4 w-full" onClick={() => onPick(nextMark)}>Ke soal ragu nomor {nextMark}</Button>}
     </>
   );
 }

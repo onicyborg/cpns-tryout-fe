@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, EyeOff, Grid3x3, WifiOff, X } from 'lucide-react';
+import { Eye, EyeOff, Flag, Grid3x3, WifiOff, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -20,6 +20,7 @@ import { remainingUntil } from '@/lib/clock';
 import { formatClock, minutesBetween } from '@/lib/format';
 import type { Exam, Letter } from '@/lib/types';
 import { useAnswers } from '@/lib/use-answers';
+import { useMarks } from '@/lib/use-marks';
 import { useOnline } from '@/lib/use-online';
 import { useRemaining } from '@/lib/use-remaining';
 import { NumberGrid } from './number-grid';
@@ -48,6 +49,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [timeUp, setTimeUp] = useState(false);
   const { queue, sent, failing, save, flush, clear } = useAnswers(id, () => setTimeUp(true));
+  const { marks, toggle: toggleMark, clear: clearMarks } = useMarks(id);
 
   const received: Record<number, Letter> = { ...Object.fromEntries(questions.flatMap((q) => (q.answer ? [[q.position, q.answer]] : []))), ...sent };
   const answers = { ...received, ...queue };
@@ -64,6 +66,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
   const question = questions[position - 1]!;
   const unsaved = choice !== null && choice !== answers[position];
   const complete = answered === total;
+  const marked = marks.includes(position);
 
   function go(to: number, next: Letter | null = answers[to] ?? null) {
     setPosition(to);
@@ -88,6 +91,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
     try {
       if (!(await flush())) throw new ApiError(0, 'OFFLINE', 'Masih ada jawaban yang belum terkirim. Periksa internetmu, lalu coba lagi.');
       await api('POST', `/tryouts/${id}/finish`);
+      clearMarks();
       router.replace(`/riwayat/${id}`);
     } catch (e) {
       setMessage(e instanceof ApiError ? e.message : 'Ada yang tidak beres. Coba lagi sebentar.');
@@ -100,7 +104,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
     setAsking({ type: 'finish', remaining: remainingUntil(endsAt) });
   };
   const finishButton = <Button disabled={!complete} onClick={askFinish} title={complete ? undefined : 'Aktif setelah semua soal dijawab'}>Selesai ujian</Button>;
-  const numbers = <NumberGrid key={Math.floor((position - 1) / 40)} total={total} answers={answers} current={position} onPick={open} />;
+  const numbers = <NumberGrid key={Math.floor((position - 1) / 40)} total={total} answers={answers} marks={marks} current={position} onPick={open} />;
   const unsent = Object.keys(queue).length;
 
   return (
@@ -147,9 +151,14 @@ function ExamScreen({ exam }: { exam: Exam }) {
               </div>
             </div>
           )}
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
-            <h1 ref={heading} tabIndex={-1} className="text-bagian outline-none">Soal nomor {position}</h1>
-            <p className="text-kecil text-abu">{question.subtest}, {question.category}</p>
+          <div className="mb-3 flex items-center justify-between gap-x-4">
+            <div className="min-w-0">
+              <h1 ref={heading} tabIndex={-1} className="text-bagian outline-none">Soal nomor {position}</h1>
+              <p className="text-kecil text-abu">{question.subtest}, {question.category}</p>
+            </div>
+            <Button variant="kedua" aria-pressed={marked} onClick={() => toggleMark(position)} className={`shrink-0 ${marked ? 'border-indigo bg-indigo-muda' : ''}`}>
+              <Flag aria-hidden size={18} strokeWidth={1.75} fill={marked ? 'currentColor' : 'none'} />Ragu-ragu
+            </Button>
           </div>
           <div className="space-y-5 lg:rounded-panel lg:border lg:border-garis lg:bg-kartu lg:p-8">
             <QuestionBody {...question} />
@@ -157,7 +166,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
           </div>
           <div className="mt-4 flex gap-3 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:gap-2 max-lg:border-t max-lg:border-garis max-lg:bg-kartu max-lg:p-4 max-lg:pb-[max(16px,env(safe-area-inset-bottom))]">
             <Button disabled={!choice} onClick={() => saveAndGo(after)} className="max-lg:order-last max-lg:grow">Simpan dan lanjutkan</Button>
-            <Button variant="kedua" onClick={() => go(after)}>Lewatkan<span className="max-sm:sr-only"> soal ini</span></Button>
+            <Button variant="kedua" onClick={() => go(after)}><span>Lewatkan<span className="max-sm:sr-only"> soal ini</span></span></Button>
           </div>
           {complete && <p role="status" className="mt-4">Semua soal sudah dijawab. Periksa lagi kalau perlu, lalu tekan “Selesai ujian”.</p>}
           <p className="mt-4 text-center text-kecil text-abu lg:hidden">Web latihan, bukan situs BKN</p>
@@ -213,13 +222,14 @@ function ExamScreen({ exam }: { exam: Exam }) {
             {unsaved && ` Pilihan baru di nomor ${position} belum disimpan, jadi yang dihitung tetap ${answers[position]}.`}
           </p>
         )}
+        {marks.length > 0 && <p className="mt-2">Masih ada {marks.length} soal yang kamu tandai ragu-ragu: nomor {marks.join(', ')}.</p>}
         {message && <div className="mt-3"><Notice tone="galat">{message}</Notice></div>}
       </Dialog>
       <Dialog
         title="Waktu habis"
         open={timeUp}
         actions={
-          <Button onClick={() => { clear(); router.replace(`/riwayat/${id}`); }}>Lihat hasil</Button>
+          <Button onClick={() => { clear(); clearMarks(); router.replace(`/riwayat/${id}`); }}>Lihat hasil</Button>
         }
       >
         <p>Jawaban yang sudah kamu simpan terkumpul: {Object.keys(received).length} dari {total} soal. Pilihan yang belum disimpan tidak dihitung.</p>
