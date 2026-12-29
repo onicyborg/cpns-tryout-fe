@@ -4,6 +4,7 @@ import { ServerCrash } from 'lucide-react';
 import { createContext, useContext, useEffect } from 'react';
 import useSWR, { mutate, SWRConfig } from 'swr';
 import { ApiError, get } from '@/lib/api';
+import { rememberSession } from '@/lib/session';
 import { StatusPage } from './status-page';
 import { Button } from './ui/button';
 import { Skeleton, SkeletonPanel, SkeletonText } from './ui/skeleton';
@@ -36,8 +37,13 @@ export function UserProvider({ menu, children }: { menu?: boolean; children: Rea
 function Gate({ menu, children }: { menu?: boolean; children: React.ReactNode }) {
   const { data: user, error, mutate } = useSWR<User, ApiError>('/me');
   const signedOut = error?.status === 401;
+  const name = user?.name;
+  useEffect(() => {
+    if (name && !signedOut) rememberSession(name);
+  }, [name, signedOut]);
   useEffect(() => {
     if (!signedOut) return;
+    rememberSession(null);
     const { pathname, search } = window.location;
     window.location.replace(pathname === '/beranda' ? '/masuk' : `/masuk?kembali=${encodeURIComponent(pathname + search)}`);
   }, [signedOut]);

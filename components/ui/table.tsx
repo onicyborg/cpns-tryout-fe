@@ -1,3 +1,10 @@
+import type { MouseEvent } from 'react';
+
+function openLink({ target, currentTarget }: MouseEvent<HTMLTableRowElement>) {
+  if ((target as Element).closest('a, button') || window.getSelection()?.toString()) return;
+  currentTarget.querySelector('a')?.click();
+}
+
 /** Tabel di laptop. Di HP setiap baris menjadi blok bertumpuk supaya tidak perlu digeser ke samping. */
 export function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
@@ -11,5 +18,6 @@ export function Table({ head, children }: { head: string[]; children: React.Reac
     </div>
   );
 }
-export const Row = ({ children }: { children: React.ReactNode }) => <tr className="transition-colors hover:bg-lapis/60 max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-4 max-lg:gap-y-1 max-lg:p-4">{children}</tr>;
+/** Dengan `link`, menekan di mana pun pada baris sama dengan menekan tautan di dalamnya. */
+export const Row = ({ link, children }: { link?: boolean; children: React.ReactNode }) => <tr onClick={link ? openLink : undefined} className={`${link ? 'cursor-pointer' : ''} transition-colors hover:bg-lapis/60 max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-4 max-lg:gap-y-1 max-lg:p-4`}>{children}</tr>;
 export const Cell = ({ className = '', children }: { className?: string; children: React.ReactNode }) => <td className={`px-5 py-3 max-lg:p-0 ${className}`}>{children}</td>;

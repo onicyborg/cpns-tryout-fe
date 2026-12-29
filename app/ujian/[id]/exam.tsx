@@ -69,7 +69,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
     setPosition(to);
     setChoice(next);
     setAsking(null);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     // Tunggu dialog tertutup, karena dialog mengembalikan fokus ke tombol pembukanya.
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
@@ -104,7 +104,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
   const unsent = Object.keys(queue).length;
 
   return (
-    <div className="min-h-dvh max-lg:pb-40">
+    <div className="min-h-dvh max-lg:pb-28">
       <header className="sticky top-0 z-10 border-b border-garis bg-kartu">
         <div aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 bg-garis"><div className="h-full origin-left bg-hijau" style={{ transform: `scaleX(${answered / total})` }} /></div>
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 lg:px-10">
@@ -155,9 +155,9 @@ function ExamScreen({ exam }: { exam: Exam }) {
             <QuestionBody {...question} />
             <Options {...question} name={`soal-${position}`} value={choice} onChange={setChoice} />
           </div>
-          <div className="mt-4 flex gap-3 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:flex-col max-lg:gap-2 max-lg:border-t max-lg:border-garis max-lg:bg-kartu max-lg:p-4 max-lg:pb-[max(16px,env(safe-area-inset-bottom))]">
-            <Button disabled={!choice} onClick={() => saveAndGo(after)}>Simpan dan lanjutkan</Button>
-            <Button variant="kedua" onClick={() => go(after)}>Lewatkan soal ini</Button>
+          <div className="mt-4 flex gap-3 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:gap-2 max-lg:border-t max-lg:border-garis max-lg:bg-kartu max-lg:p-4 max-lg:pb-[max(16px,env(safe-area-inset-bottom))]">
+            <Button disabled={!choice} onClick={() => saveAndGo(after)} className="max-lg:order-last max-lg:grow">Simpan dan lanjutkan</Button>
+            <Button variant="kedua" onClick={() => go(after)}>Lewatkan<span className="max-sm:sr-only"> soal ini</span></Button>
           </div>
           {complete && <p role="status" className="mt-4">Semua soal sudah dijawab. Periksa lagi kalau perlu, lalu tekan “Selesai ujian”.</p>}
           <p className="mt-4 text-kecil text-abu lg:hidden">Web latihan, bukan situs BKN</p>

@@ -18,7 +18,7 @@ type Props = { review: Review; answer: Letter | null; label: string; tag?: React
 export function ReviewView({ review, answer, label, tag, below }: Props) {
   const { category, material, weights, explanation, steps, quickTip, trap, source, revised, code } = review;
   return (
-    <div className="susun grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]">
+    <div className="susun grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)] lg:grid-rows-[auto_1fr]">
       <div className="space-y-4">
         <Panel>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -35,9 +35,8 @@ export function ReviewView({ review, answer, label, tag, below }: Props) {
           {weights && ' Nilai tiap pilihan adalah perkiraan penyusun, bukan kunci resmi.'}
           {revised && ' Soal ini sudah diperbaiki setelah kamu kerjakan. Yang tampil adalah versi saat itu.'}
         </p>
-        {below}
       </div>
-      <div className="space-y-4">
+      <div className="space-y-4 lg:row-span-2">
         <Panel>
           <h2 className="mb-4 text-sedang">{weights ? 'Mengapa nilainya begitu' : 'Langkah penyelesaian'}</h2>
           {steps && <StepsPlayer key={code} {...steps} />}
@@ -52,6 +51,8 @@ export function ReviewView({ review, answer, label, tag, below }: Props) {
         {trap && <Panel><h2 className="mb-2 text-sedang">Jebakan</h2><RichText>{trap}</RichText></Panel>}
         {material && <Fold title={`Penjelasan materi: ${category.name}`}><RichText className="space-y-3">{material.explanation}</RichText></Fold>}
       </div>
+      {/* Di HP tombolnya ada setelah pembahasan, di laptop tepat di bawah soal. */}
+      {below && <div>{below}</div>}
     </div>
   );
 }

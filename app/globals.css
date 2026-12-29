@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Ada pemakai yang masuk di perangkat ini (lib/session-script.ts). */
+@custom-variant masuk (&:where([data-masuk] *));
 
 /*
  * Warna, huruf, dan bentuk dari brand-identity/BRAND_IDENTITY.md bagian 4–7.
@@ -140,6 +142,14 @@
     --color-merah-muda: #40202c;
     --shadow-angkat: 0 14px 30px -14px rgb(0 0 0 / 0.7);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  /* Halaman di belakang dialog tidak ikut tergulir. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-latar text-tinta text-isi font-sans;
     /* Tanpa ini Plus Jakarta Sans menampilkan "3x" sebagai "3×". */
@@ -177,12 +187,30 @@
     overflow: clip;
     transition: block-size 0.28s var(--ease-datang), content-visibility 0.28s allow-discrete;
   }
+  details[data-langsung]::details-content {
+    transition: none;
+  }
   details[open]::details-content {
     block-size: auto;
   }
 }
 
 @layer components {
+  /* Garis tunggu pindah halaman (components/nav-progress.tsx). */
+  .jalan {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: 3px;
+    background: var(--color-malam-indigo);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  .jalan[data-jalan] {
+    animation: jalan 8s cubic-bezier(0.1, 0.7, 0.2, 1) 0.15s forwards;
+  }
+
   /* Isi halaman datang berurutan setelah datanya siap. */
   .susun > * {
     animation: muncul 0.5s var(--ease-datang) backwards;
@@ -254,6 +282,9 @@
   }
 }
 
+@keyframes jalan {
+  to { transform: scaleX(0.92); }
+}
 @keyframes tampak {
   from { opacity: 0; }
 }

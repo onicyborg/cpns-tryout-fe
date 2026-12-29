@@ -13,6 +13,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { useUser, type User } from '@/components/user-provider';
 import { api } from '@/lib/api';
 import { clearQueues } from '@/lib/exam-queue';
+import { rememberSession } from '@/lib/session';
 import { chooseTheme, useThemeChoice } from '@/lib/theme';
 import { useSubmit } from '@/lib/use-submit';
 
@@ -91,6 +92,7 @@ function Logout() {
   const { onSubmit, pending, message } = useSubmit(async () => {
     await api('POST', '/auth/logout');
     clearQueues();
+    rememberSession(null);
     // Muat penuh, supaya semua data akun ini hilang dari halaman.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign('/masuk');

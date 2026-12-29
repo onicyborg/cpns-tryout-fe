@@ -1,20 +1,22 @@
 'use client';
 
-import { CircleCheck, CircleX } from 'lucide-react';
+import { ArrowDown, CircleCheck, CircleX } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import useSWR from 'swr';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { ThresholdBar } from '@/components/charts';
 import { Loaded } from '@/components/loaded';
 import { CountUp } from '@/components/motion/count-up';
 import { WeakList } from '@/components/tryout-rows';
+import { buttonClass } from '@/components/ui/button';
 import { Panel, Tag } from '@/components/ui/panel';
 import { Skeleton, SkeletonPanel, SkeletonRows } from '@/components/ui/skeleton';
 import { Segmented } from '@/components/ui/segmented';
 import type { ApiError } from '@/lib/api';
 import { explainScores, formatDateTime, formatDay, minutesBetween, SUBTESTS } from '@/lib/format';
+import { useUrlState } from '@/lib/use-url-state';
 import { needsReview, type Result, type SubtestScore } from '@/lib/types';
 
 export function ResultView({ id }: { id: string }) {
@@ -30,7 +32,8 @@ export function ResultView({ id }: { id: string }) {
 function Content({ result }: { result: Result }) {
   const { id, mode, scores, startedAt, finishedAt, finishReason, weakest, questions } = result;
   const review = questions.filter(needsReview);
-  const [all, setAll] = useState<'perlu' | 'semua'>(review.length ? 'perlu' : 'semua');
+  const [every, setEvery] = useUrlState('semua', ['1']);
+  const all = every || !review.length ? 'semua' : 'perlu';
   const shown = all === 'semua' ? questions : review;
   const Icon = scores.passed ? CircleCheck : CircleX;
   const minutes = minutesBetween(startedAt, finishedAt);
@@ -46,6 +49,7 @@ function Content({ result }: { result: Result }) {
               <Icon aria-hidden size={26} strokeWidth={2} className="shrink-0" />{scores.passed ? 'Memenuhi ambang batas' : 'Belum memenuhi ambang batas'}
             </h2>
             <p className="mt-2 text-malam-abu">{explainScores(scores.subtests)}</p>
+            <a href="#pembahasan" className={buttonClass('putih', 'mt-5')}>Lihat pembahasan<ArrowDown aria-hidden size={18} strokeWidth={2} /></a>
           </div>
           <p><span className="text-layar"><CountUp value={scores.points} /></span> <span className="text-malam-abu">dari {scores.max}</span></p>
         </section>
@@ -54,10 +58,10 @@ function Content({ result }: { result: Result }) {
           <ul className="space-y-7">{scores.subtests.map((s) => <Bar key={s.subtest} {...s} />)}</ul>
         </Panel>
         {weakest.length > 0 && <Panel><h2 className="mb-1 text-sedang">Paling perlu dilatih</h2><WeakList items={weakest} /></Panel>}
-        <Panel>
+        <Panel id="pembahasan" className="scroll-mt-20 lg:scroll-mt-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sedang">Pembahasan</h2>
-            <Segmented label="Soal yang tampil" value={all} onChange={setAll} options={[['perlu', `Perlu dibahas (${review.length})`], ['semua', `Semua soal (${questions.length})`]]} />
+            <Segmented label="Soal yang tampil" value={all} onChange={(value) => setEvery(value === 'semua' ? '1' : '')} options={[['perlu', `Perlu dibahas (${review.length})`], ['semua', `Semua soal (${questions.length})`]]} />
           </div>
           {shown.length ? <p className="text-abu">Tekan nomor untuk membuka pembahasannya.</p> : <p>Semua jawabanmu bernilai penuh. Buka “Semua soal” kalau tetap ingin membaca pembahasannya.</p>}
           {scores.subtests.map(({ subtest }) => {

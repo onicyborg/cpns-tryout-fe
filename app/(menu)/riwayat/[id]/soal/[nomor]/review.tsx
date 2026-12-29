@@ -26,13 +26,13 @@ export function TryoutReview({ id, position, all }: { id: string; position: numb
   );
   return (
     <>
-      <Breadcrumb trail={[['/riwayat', 'Riwayat'], [`/riwayat/${id}`, result ? `Hasil ${formatDay(result.finishedAt)}` : 'Hasil']]} current="Pembahasan" />
+      <Breadcrumb trail={[['/riwayat', 'Riwayat'], [`/riwayat/${id}${all ? '?semua=1' : ''}`, result ? `Hasil ${formatDay(result.finishedAt)}` : 'Hasil']]} current="Pembahasan" />
       <div className="mb-5 flex items-center justify-between gap-4">
         <h1 className="text-judul">Pembahasan</h1>
         <div className="max-lg:hidden">{move}</div>
       </div>
       <Loaded swr={swr} skeleton={<ReviewSkeleton />}>{(review) => <ReviewView key={position} review={review} answer={review.answer} label={`Soal ${position}, ${review.category.subtest} ${review.category.name}`} />}</Loaded>
-      <div className="mt-5 lg:hidden">{move}</div>
+      <div className="mt-6 lg:ml-auto lg:w-fit">{move}</div>
     </>
   );
 }

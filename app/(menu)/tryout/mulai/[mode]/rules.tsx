@@ -3,6 +3,7 @@
 import { Check, Clock, Lock, SkipForward, Timer, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
 import useSWR from 'swr';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { Loaded } from '@/components/loaded';
@@ -17,10 +18,11 @@ import { useSubmit } from '@/lib/use-submit';
 
 export function Rules({ mode }: { mode: Mode }) {
   const router = useRouter();
+  const [moving, move] = useTransition();
   const swr = useSWR<TryoutOptions>('/tryouts/options');
   const { onSubmit, pending, message } = useSubmit(async () => {
     const { id } = await api<{ id: string }>('POST', '/tryouts', { mode });
-    router.replace(`/ujian/${id}`);
+    move(() => router.replace(`/ujian/${id}`));
   });
   return (
     <div className="mx-auto max-w-[680px]">
@@ -51,7 +53,7 @@ export function Rules({ mode }: { mode: Mode }) {
                 <form onSubmit={onSubmit} className="mt-5 space-y-3">
                   {message && <Notice tone="galat">{message}</Notice>}
                   <div className="flex flex-wrap gap-3">
-                    <Button type="submit" loading={pending}>{pending ? 'Sedang menyusun soal…' : 'Mulai sekarang'}</Button>
+                    <Button type="submit" loading={pending || moving}>{pending || moving ? 'Sedang menyusun soal…' : 'Mulai sekarang'}</Button>
                     <Link href="/tryout" className={buttonClass('kedua')}>Batal</Link>
                   </div>
                 </form>

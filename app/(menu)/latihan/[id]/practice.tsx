@@ -31,17 +31,19 @@ function Content({ practice, reload }: { practice: Practice; reload: () => Promi
   const [position, setPosition] = useState<number | null>(firstEmpty ?? null);
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  const question = position === null ? undefined : questions[position - 1];
+  const reviewing = Boolean(question?.review);
+  // Soal, pembahasan, dan ringkasan bergantian di tempat yang sama, jadi selalu dibaca dari atas.
   useEffect(() => {
     if (!moved.current) return;
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     top.current?.focus({ preventScroll: true });
-  }, [position]);
+  }, [position, reviewing]);
   const go = (to: number | null) => {
     moved.current = true;
     setPosition(to);
   };
   const finished = status === 'FINISHED';
-  const question = position === null ? undefined : questions[position - 1];
   const next = finished ? null : (firstEmpty ?? null);
 
   return (
@@ -82,10 +84,12 @@ function Content({ practice, reload }: { practice: Practice; reload: () => Promi
           review={question.review}
           answer={question.answer}
           label={`Soal ${question.position}`}
-          below={<Button className="w-full" onClick={() => go(next)}>{next ? 'Soal berikutnya' : 'Lihat ringkasan'}</Button>}
+          below={finished && position! < total ? (
+            <div className="grid gap-3 sm:grid-cols-2"><Button onClick={() => go(position! + 1)} className="sm:order-last">Soal berikutnya</Button><Button variant="kedua" onClick={() => go(null)}>Ke ringkasan</Button></div>
+          ) : <Button className="w-full" onClick={() => go(next)}>{next ? 'Soal berikutnya' : 'Lihat ringkasan'}</Button>}
         />
       ) : (
-        <Answering key={question.position} id={id} question={question} reload={reload} />
+        <Answering key={question.position} id={id} question={question} reload={() => { moved.current = true; return reload(); }} />
       )}
     </div>
   );

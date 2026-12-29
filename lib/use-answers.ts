@@ -61,10 +61,13 @@ export function useAnswers(id: string, onEnded: () => void) {
     const first = setTimeout(retry, 0);
     const timer = setInterval(retry, RETRY);
     window.addEventListener('online', retry);
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
     return () => {
       clearTimeout(first);
       clearInterval(timer);
       window.removeEventListener('online', retry);
+      window.removeEventListener('beforeunload', warn);
     };
   }, [waiting, flush]);
 

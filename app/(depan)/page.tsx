@@ -2,6 +2,7 @@ import { BookOpen, ChartNoAxesColumn, Repeat2, Timer, type LucideIcon } from 'lu
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Bubbles } from '@/components/bubbles';
+import { AccountLinks } from '@/components/landing/account-links';
 import { MiniExam } from '@/components/landing/mini-exam';
 import { Puzzle } from '@/components/landing/puzzle';
 import { Race } from '@/components/landing/race';
@@ -11,6 +12,7 @@ import { Subtests } from '@/components/landing/subtests';
 import { Logo } from '@/components/logo';
 import { Reveal } from '@/components/motion/reveal';
 import { Fold } from '@/components/question/fold';
+import { SectionNav } from '@/components/section-nav';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { buttonClass } from '@/components/ui/button';
 
@@ -21,7 +23,8 @@ export const metadata: Metadata = {
 
 const wrap = 'mx-auto max-w-[1200px] px-4 sm:px-8';
 const heading = 'text-besar text-balance max-sm:text-[32px] max-sm:leading-10';
-const NAV = [['#simulasi', 'Simulasi'], ['#cara-cepat', 'Cara cepat'], ['#nilai', 'Nilai'], ['#tanya', 'Tanya jawab']] as const;
+const NAV = [['simulasi', 'Simulasi'], ['cara-cepat', 'Cara cepat'], ['nilai', 'Nilai'], ['tanya', 'Tanya jawab']] as const;
+const NAV_IDS = NAV.map(([id]) => id);
 
 const LOOP: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Timer, title: 'Simulasi', text: 'Kerjakan 110 soal dalam 100 menit, atau satu subtes saja.' },
@@ -40,20 +43,16 @@ const FAQ = [
 
 export default function LandingPage() {
   return (
-    <div className="overflow-x-clip scroll-smooth">
+    <div className="overflow-x-clip" id="atas">
       <a href="#isi" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-tombol focus:bg-kartu focus:p-3">Langsung ke isi</a>
       {/* Garis di bawah kepala halaman memanjang mengikuti guliran. */}
       <header className="baca sticky top-0 z-20 border-b border-garis bg-latar after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-indigo">
         <div className={`${wrap} flex min-h-17 items-center justify-between gap-4`}>
-          <Link href="/" className="rounded-tombol" aria-label="Jitu, halaman depan"><Logo /></Link>
-          <nav aria-label="Bagian halaman" className="flex gap-1 max-lg:hidden">
-            {NAV.map(([href, label]) => <a key={href} href={href} className="inline-flex min-h-11 items-center rounded-tombol px-3.5 font-medium text-abu transition-colors hover:bg-lapis hover:text-tinta">{label}</a>)}
-          </nav>
-          {/* Beranda mengarahkan sendiri ke halaman masuk kalau sesinya tidak ada. */}
+          <a href="#atas" className="rounded-tombol" aria-label="Jitu, ke atas halaman"><Logo /></a>
+          <SectionNav ids={NAV_IDS} sections={NAV} label="Bagian halaman" look="teks" className="max-lg:hidden" />
           <nav aria-label="Akun" className="flex items-center gap-1 sm:gap-2">
             <ThemeToggle />
-            <Link href="/beranda" prefetch={false} className={buttonClass('teks', 'max-sm:px-3')}>Masuk</Link>
-            <Link href="/daftar" className={buttonClass('utama', 'max-sm:hidden')}>Daftar</Link>
+            <AccountLinks />
           </nav>
         </div>
       </header>
@@ -64,7 +63,8 @@ export default function LandingPage() {
             <h1 className="text-layar tracking-[-0.03em] text-balance max-lg:text-[56px] max-lg:leading-[60px] max-sm:text-[38px] max-sm:leading-[43px]">Latihan SKD yang menunjukkan cara menjawabnya.</h1>
             <div>
               <p className="text-soal">Simulasi 110 soal dalam 100 menit, dengan langkah tiap soal dan cara cepatnya.</p>
-              <Link href="/daftar" className={buttonClass('utama', 'mt-5 min-h-13 px-6 max-sm:w-full')}>Daftar dengan kode undangan</Link>
+              <Link href="/daftar" className={buttonClass('utama', 'mt-5 min-h-13 px-6 max-sm:w-full masuk:hidden')}>Daftar dengan kode undangan</Link>
+              <Link href="/beranda" prefetch={false} className={buttonClass('utama', 'mt-5 min-h-13 px-6 max-sm:w-full not-masuk:hidden')}>Lanjutkan latihanmu</Link>
             </div>
           </div>
           <div className="mt-9 lg:mt-11"><Puzzle /></div>
@@ -142,11 +142,21 @@ export default function LandingPage() {
           <Bubbles count={240} filled={[3, 6, 12, 19, 20, 27, 33, 36, 44]} className="absolute inset-y-0 right-0 w-1/2 mask-l-from-30% p-6 max-lg:hidden" />
           <div className={`${wrap} pointer-events-none relative py-20 lg:py-28`}>
             <Reveal className="pointer-events-auto max-w-[560px]">
+              <div className="masuk:hidden">
               <h2 className={heading}>Sudah pegang kode undangan?</h2>
               <p className="mt-4 text-malam-abu">Siapkan juga emailmu, karena akunnya diverifikasi lewat email.</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/daftar" className={buttonClass('putih', 'min-h-13 px-6')}>Buat akun</Link>
-                <Link href="/beranda" prefetch={false} className={buttonClass('malam', 'min-h-13 px-6')}>Sudah punya akun</Link>
+                <Link href="/masuk" className={buttonClass('malam', 'min-h-13 px-6')}>Sudah punya akun</Link>
+              </div>
+              </div>
+              <div className="not-masuk:hidden">
+                <h2 className={heading}>Siap latihan lagi?</h2>
+                <p className="mt-4 text-malam-abu">Mulai simulasi baru, atau pelajari dulu cara cepatnya.</p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link href="/tryout" prefetch={false} className={buttonClass('putih', 'min-h-13 px-6')}>Pilih tryout</Link>
+                  <Link href="/materi" prefetch={false} className={buttonClass('malam', 'min-h-13 px-6')}>Buka Materi</Link>
+                </div>
               </div>
             </Reveal>
           </div>
@@ -155,6 +165,9 @@ export default function LandingPage() {
 
       <footer className={`${wrap} flex flex-wrap items-center justify-between gap-4 py-8 text-kecil text-abu`}>
         <p>Jitu adalah web latihan, bukan situs BKN atau instansi pemerintah.</p>
+        <nav aria-label="Bagian halaman di kaki" className="-mx-2 flex flex-wrap">
+          {[...NAV, ['atas', 'Ke atas']].map(([id, label]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded-tombol px-2 font-semibold hover:text-indigo">{label}</a>)}
+        </nav>
       </footer>
     </div>
   );

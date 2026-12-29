@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import { useRef } from 'react';
 
 /** Mencari setelah pemakai berhenti mengetik sebentar. */
-export function SearchBox({ label, onSearch }: { label: string; onSearch: (q: string) => void }) {
+export function SearchBox({ label, initial, onSearch }: { label: string; initial?: string; onSearch: (q: string) => void }) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   return (
     <div className="relative w-full lg:w-80">
@@ -13,6 +13,7 @@ export function SearchBox({ label, onSearch }: { label: string; onSearch: (q: st
         type="search"
         aria-label={label}
         placeholder={label}
+        defaultValue={initial}
         maxLength={100}
         onChange={({ target }) => {
           clearTimeout(timer.current);

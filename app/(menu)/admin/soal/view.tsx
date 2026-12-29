@@ -16,6 +16,7 @@ import { api } from '@/lib/api';
 import { formatNumber } from '@/lib/format';
 import type { Category } from '@/lib/types';
 import { usePages } from '@/lib/use-pages';
+import { useUrlState } from '@/lib/use-url-state';
 import { useSubmit } from '@/lib/use-submit';
 
 type Item = { id: string; code: string; category: string; body: string; disabledAt: string | null; openLicense: boolean };
@@ -24,20 +25,21 @@ type Settings = { openLicenseOnly: boolean; total: number; openLicense: number }
 export function QuestionsView() {
   const { data: categories } = useSWR<Category[]>('/categories');
   const settings = useSWR<Settings>('/admin/settings');
-  const [q, setQ] = useState('');
-  const [category, setCategory] = useState('');
-  const [disabledOnly, setDisabledOnly] = useState(false);
+  const [q, setQ] = useUrlState('cari');
+  const [category, setCategory] = useUrlState('kategori');
+  const [disabled, setDisabled] = useUrlState('dimatikan', ['1']);
+  const disabledOnly = disabled === '1';
   const params = new URLSearchParams({ q, ...(category && { category }), ...(disabledOnly && { disabled: 'true' }) });
   const { swr, items, total, more, loadingMore } = usePages<Item>(`/admin/questions?${params}`);
   return (
     <>
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <SearchBox label="Cari ID atau teks soal" onSearch={setQ} />
+        <SearchBox label="Cari ID atau teks soal" initial={q} onSearch={setQ} />
         <select aria-label="Kategori" value={category} onChange={(e) => setCategory(e.target.value)} className="h-11 rounded-tombol border border-batas bg-kartu px-3 transition-colors focus:border-indigo max-lg:w-full">
           <option value="">Semua kategori</option>
           {categories?.map((c) => <option key={c.code} value={c.code}>{c.subtest}, {c.name}</option>)}
         </select>
-        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={disabledOnly} onChange={(e) => setDisabledOnly(e.target.checked)} className="size-5 accent-indigo" />Hanya yang dimatikan</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={disabledOnly} onChange={(e) => setDisabled(e.target.checked ? '1' : '')} className="size-5 accent-indigo" />Hanya yang dimatikan</label>
         {swr.data && <p role="status" className="text-kecil text-abu">{formatNumber(total)} soal</p>}
       </div>
       <div className="space-y-5">
@@ -46,7 +48,7 @@ export function QuestionsView() {
           {() => items.length ? (
             <Table head={['ID', 'Kategori', 'Soal', 'Status', '']}>
               {items.map((item) => (
-                <Row key={item.id}>
+                <Row key={item.id} link>
                   <Cell className="text-kecil font-semibold whitespace-nowrap">{item.code}</Cell>
                   <Cell className="max-lg:grow max-lg:text-kecil max-lg:text-abu">{item.category}</Cell>
                   <Cell className="[overflow-wrap:anywhere] max-lg:order-2 max-lg:w-full"><span className="line-clamp-2">{item.body}</span></Cell>

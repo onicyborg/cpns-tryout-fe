@@ -1,17 +1,19 @@
 'use client';
 
-import { BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import useSWR from 'swr';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { Loaded } from '@/components/loaded';
 import { StartPractice } from '@/components/start-practice';
+import { SectionNav } from '@/components/section-nav';
 import { Fold } from '@/components/question/fold';
 import { ReviewOptions } from '@/components/question/question';
 import { QuickTip } from '@/components/question/quick-tip';
 import { StepsPlayer } from '@/components/question/steps-player';
 import { RichText } from '@/components/rich-text';
-import { Panel } from '@/components/ui/panel';
+import { liftClass, Panel } from '@/components/ui/panel';
 import { Skeleton, SkeletonPanel, SkeletonText } from '@/components/ui/skeleton';
 import { CATEGORY_ICONS } from '@/lib/category-icons';
 import { SUBTESTS } from '@/lib/format';
@@ -22,9 +24,17 @@ type Data = Category & { content: Material | null; activePractice: string | null
 export function MaterialView({ code }: { code: string }) {
   const { data: categories } = useSWR<Category[]>('/categories');
   const swr = useSWR<Data>(`/categories/${encodeURIComponent(code)}`);
+  const side = useRef<HTMLElement>(null);
+  const next = categories?.[categories.findIndex((c) => c.code === code) + 1];
+  // Daftarnya lebih panjang dari layar, jadi kategori yang terbuka dibawa ke tengah.
+  useEffect(() => {
+    const nav = side.current!;
+    const current = nav.querySelector<HTMLElement>('[aria-current]');
+    if (current) nav.scrollTop = current.offsetTop - nav.clientHeight / 2;
+  }, [categories, code]);
   return (
     <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[230px_minmax(0,1fr)]">
-      <nav aria-label="Kategori materi" className="sticky top-8 max-h-[calc(100dvh-64px)] overflow-y-auto max-xl:hidden">
+      <nav ref={side} aria-label="Kategori materi" className="sticky top-8 max-h-[calc(100dvh-64px)] overflow-y-auto max-xl:hidden">
         <Link href="/materi" className="inline-block rounded-tombol py-1 text-bagian hover:text-indigo">Materi</Link>
         {(['TWK', 'TIU', 'TKP'] satisfies Subtest[]).map((subtest) => (
           <div key={subtest} className="mt-4">
@@ -39,7 +49,7 @@ export function MaterialView({ code }: { code: string }) {
       </nav>
       <div className="min-w-0">
         <div className="xl:hidden"><Breadcrumb trail={[['/materi', 'Materi']]} current={swr.data?.name ?? ''} /></div>
-        <Loaded swr={swr} skeleton={<MaterialSkeleton />}>{(data) => <Content key={data.code} {...data} />}</Loaded>
+        <Loaded swr={swr} skeleton={<MaterialSkeleton />}>{(data) => <Content key={data.code} next={next} {...data} />}</Loaded>
       </div>
     </div>
   );
@@ -53,9 +63,11 @@ const MaterialSkeleton = () => (
   </div>
 );
 
-function Content({ code, name, subtest, content, activePractice }: Data) {
+const SECTIONS = [['cara-cepat', 'Cara cepat'], ['contoh', 'Contoh'], ['penjelasan', 'Penjelasan'], ['jebakan', 'Jebakan'], ['latihan', 'Latihan']] as const;
+const SECTION_IDS = SECTIONS.map(([id]) => id);
+
+function Content({ code, name, subtest, content, activePractice, next }: Data & { next?: Category }) {
   const Icon = CATEGORY_ICONS[code] ?? BookOpen;
-  const sections = content ? [['cara-cepat', 'Cara cepat'], ['contoh', 'Contoh'], ['penjelasan', 'Penjelasan'], ['jebakan', 'Jebakan'], ['latihan', 'Latihan']] : [];
   return (
     <>
       <div className="flex animate-muncul items-start gap-4 sm:gap-5">
@@ -66,14 +78,12 @@ function Content({ code, name, subtest, content, activePractice }: Data) {
         </div>
       </div>
       {content && <p className="mt-4 max-w-[70ch] text-abu">{content.summary}</p>}
-      {sections.length > 0 && (
-        <nav aria-label="Bagian materi" className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none]">
-          <ul className="flex gap-2">
-            {sections.map(([id, label]) => <li key={id}><a href={`#${id}`} className="flex min-h-11 items-center rounded-tombol border border-garis bg-kartu px-4 font-semibold whitespace-nowrap transition-colors hover:border-indigo hover:text-indigo">{label}</a></li>)}
-          </ul>
-        </nav>
+      {content && (
+        <div className="sticky top-[57px] z-[5] -mx-4 mt-3 bg-latar py-2 lg:top-0">
+          <SectionNav ids={SECTION_IDS} sections={SECTIONS} label="Bagian materi" look="kotak" className="overflow-x-auto px-4 [scrollbar-width:none]" />
+        </div>
       )}
-      <div className="susun mt-5 space-y-5 *:scroll-mt-20">
+      <div className="susun mt-3 space-y-5 *:scroll-mt-32 lg:*:scroll-mt-20">
         {content ? (
           <>
             <div id="cara-cepat">
@@ -102,6 +112,12 @@ function Content({ code, name, subtest, content, activePractice }: Data) {
           <div><h2 className="text-sedang">Coba langsung</h2><p className="mt-1 max-w-[52ch] text-malam-abu">10 soal {subtest} {name}, tanpa batas waktu. Pembahasan muncul setelah tiap jawaban.</p></div>
           <StartPractice code={code} variant="putih">{activePractice ? 'Lanjutkan latihan' : 'Mulai latihan'}</StartPractice>
         </section>
+        {next && (
+          <Link href={`/materi/${next.code}`} className={`group flex min-h-20 items-center justify-between gap-4 rounded-panel border border-garis bg-kartu px-6 py-4 max-lg:px-4 ${liftClass}`}>
+            <span><span className="block text-kecil text-abu">Materi berikutnya, {next.subtest}</span><span className="font-bold">{next.name}</span></span>
+            <ArrowRight aria-hidden size={20} strokeWidth={2} className="shrink-0 text-indigo transition-transform duration-200 group-hover:translate-x-1" />
+          </Link>
+        )}
       </div>
     </>
   );

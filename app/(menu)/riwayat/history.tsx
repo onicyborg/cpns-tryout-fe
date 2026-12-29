@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { Loaded } from '@/components/loaded';
 import { MoreButton } from '@/components/more-button';
 import { Trend } from './trend';
@@ -14,23 +13,24 @@ import { Cell, Row, Table } from '@/components/ui/table';
 import { formatDate, MODES } from '@/lib/format';
 import type { Mode, PracticeRow, TryoutRow } from '@/lib/types';
 import { usePages } from '@/lib/use-pages';
+import { useUrlState } from '@/lib/use-url-state';
 
 const FILTERS = [['', 'Semua'], ['FULL', 'Simulasi'], ['TWK', 'TWK'], ['TIU', 'TIU'], ['TKP', 'TKP']] as const;
 const linkClass = 'inline-flex min-h-11 items-center rounded-tombol font-semibold text-indigo hover:underline';
 
 export function HistoryView() {
-  const [kind, setKind] = useState<'TRYOUT' | 'PRACTICE'>('TRYOUT');
+  const [kind, setKind] = useUrlState('jenis', ['latihan']);
   return (
     <>
       <h1 className="mb-5 text-besar max-sm:text-judul">Riwayat</h1>
-      <div className="mb-5"><Segmented full label="Jenis riwayat" value={kind} onChange={setKind} options={[['TRYOUT', 'Tryout'], ['PRACTICE', 'Latihan kategori']]} /></div>
-      {kind === 'TRYOUT' ? <Tryouts /> : <Practices />}
+      <div className="mb-5"><Segmented full label="Jenis riwayat" value={kind} onChange={setKind} options={[['', 'Tryout'], ['latihan', 'Latihan kategori']]} /></div>
+      {kind === '' ? <Tryouts /> : <Practices />}
     </>
   );
 }
 
 function Tryouts() {
-  const [mode, setMode] = useState<Mode | ''>('');
+  const [mode, setMode] = useUrlState<Mode>('mode', ['FULL', 'TWK', 'TIU', 'TKP']);
   const { swr, items, more, loadingMore } = usePages<TryoutRow>(`/history?kind=TRYOUT${mode && `&mode=${mode}`}`);
   return (
     <>
@@ -45,7 +45,7 @@ function Tryouts() {
             <Trend rows={items} />
             <Table head={['Tanggal', 'Mode', 'Nilai', 'Status', '']}>
               {items.map(({ id, mode, finishedAt, scores }) => (
-                <Row key={id}>
+                <Row key={id} link>
                   <Cell className="max-lg:order-2 max-lg:w-full max-lg:text-kecil max-lg:text-abu">{formatDate(finishedAt)}</Cell>
                   <Cell className="font-semibold max-lg:order-1 max-lg:grow">{MODES[mode]}</Cell>
                   <Cell className="max-lg:order-1"><Points {...scores} /></Cell>
@@ -77,7 +77,7 @@ function Practices() {
         <>
           <Table head={['Tanggal', 'Kategori', 'Subtes', 'Hasil', '']}>
             {items.map((row) => (
-              <Row key={row.id}>
+              <Row key={row.id} link>
                 <Cell className="max-lg:order-2 max-lg:text-kecil max-lg:text-abu">{formatDate(row.startedAt)}</Cell>
                 <Cell className="font-semibold max-lg:order-1 max-lg:w-full">{row.category.name}</Cell>
                 <Cell className="max-lg:order-2 max-lg:grow max-lg:text-kecil max-lg:text-abu">{row.category.subtest}</Cell>

@@ -2,7 +2,6 @@
 
 import { ArrowRight, BookOpen } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 import useSWR from 'swr';
 import { Loaded } from '@/components/loaded';
 import { SearchBox } from '@/components/search-box';
@@ -12,6 +11,7 @@ import { Skeleton, SkeletonPanel } from '@/components/ui/skeleton';
 import { CATEGORY_ICONS } from '@/lib/category-icons';
 import { SUBTESTS } from '@/lib/format';
 import type { Category, Subtest } from '@/lib/types';
+import { useUrlState } from '@/lib/use-url-state';
 
 const ORDER: Subtest[] = ['TWK', 'TIU', 'TKP'];
 const TABS = [['', 'Semua'], ['TWK', 'TWK'], ['TIU', 'TIU'], ['TKP', 'TKP']] as const;
@@ -19,15 +19,15 @@ const grid = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3';
 
 export function MaterialIndex() {
   const swr = useSWR<Category[]>('/categories');
-  const [tab, setTab] = useState<Subtest | ''>('');
-  const [q, setQ] = useState('');
+  const [tab, setTab] = useUrlState('subtes', ORDER);
+  const [q, setQ] = useUrlState('cari');
   return (
     <>
       <h1 className="text-besar max-sm:text-judul">Materi</h1>
       <p className="mt-1 mb-6 text-abu">Cara cepat, contoh, dan penjelasan untuk tiap kategori soal.</p>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <Segmented full label="Subtes" value={tab} onChange={setTab} options={TABS} />
-        <SearchBox label="Cari kategori" onSearch={setQ} />
+        <SearchBox label="Cari kategori" initial={q} onSearch={setQ} />
       </div>
       <Loaded swr={swr} skeleton={<div className={grid}>{Array.from({ length: 9 }, (_, i) => <SkeletonPanel key={i} className="flex items-center gap-4"><Skeleton className="size-12 shrink-0" /><Skeleton className="h-4 w-3/5" /></SkeletonPanel>)}</div>}>
         {(categories) => {
