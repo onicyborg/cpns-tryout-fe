@@ -15,7 +15,7 @@ import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useUser } from '@/components/user-provider';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, get } from '@/lib/api';
 import { remainingUntil } from '@/lib/clock';
 import { formatClock, minutesBetween } from '@/lib/format';
 import type { Exam, Letter } from '@/lib/types';
@@ -29,7 +29,9 @@ const once = { revalidateOnFocus: false, revalidateOnReconnect: false };
 
 export function ExamLoader({ id }: { id: string }) {
   const router = useRouter();
-  const swr = useSWR<Exam, ApiError>(`/tryouts/${id}`, once);
+  // Kunci baru di setiap kunjungan: salinan lama tidak memuat jawaban yang tersimpan setelahnya.
+  const [visit] = useState(() => Date.now());
+  const swr = useSWR<Exam, ApiError>([`/tryouts/${id}`, visit], ([path]: [string, number]) => get<Exam>(path), once);
   const ended = swr.error?.code === 'ATTEMPT_ENDED';
   useEffect(() => {
     if (ended) router.replace(`/riwayat/${id}`);
@@ -48,7 +50,12 @@ function ExamScreen({ exam }: { exam: Exam }) {
   const online = useOnline();
   const heading = useRef<HTMLHeadingElement>(null);
   const [timeUp, setTimeUp] = useState(false);
-  const { queue, sent, failing, save, flush, clear } = useAnswers(id, () => setTimeUp(true));
+  /** Ditolak server padahal waktunya masih banyak: tryout ini sudah diselesaikan di tab atau perangkat lain. */
+  const [closed, setClosed] = useState(false);
+  const { queue, sent, failing, save, flush, clear } = useAnswers(id, () => {
+    setClosed(remainingUntil(endsAt) > 5000);
+    setTimeUp(true);
+  });
   const { marks, toggle: toggleMark, clear: clearMarks } = useMarks(id);
 
   const received: Record<number, Letter> = { ...Object.fromEntries(questions.flatMap((q) => (q.answer ? [[q.position, q.answer]] : []))), ...sent };
@@ -246,14 +253,18 @@ function ExamScreen({ exam }: { exam: Exam }) {
         <p>Masih ada {total - answered} soal yang belum dijawab. Ujian bisa diselesaikan setelah semuanya dijawab, atau berakhir sendiri saat waktu habis.</p>
       </Dialog>
       <Dialog
-        title="Waktu habis"
+        title={closed ? 'Tryout sudah selesai' : 'Waktu habis'}
         open={timeUp}
         actions={
           <Button onClick={() => { clear(); clearMarks(); router.replace(`/riwayat/${id}`); }}>Lihat hasil</Button>
         }
       >
-        <p>Jawaban yang sudah kamu simpan terkumpul: {Object.keys(received).length} dari {total} soal. Pilihan yang belum disimpan tidak dihitung.</p>
-        {unsent > 0 && <p className="mt-2">{unsent} jawaban belum sempat terkirim karena koneksi terputus, jadi tidak ikut dihitung.</p>}
+        {closed ? <p>Tryout ini sudah diselesaikan di tab atau perangkat lain, jadi jawabannya tidak bisa diubah lagi.</p> : (
+          <>
+            <p>Jawaban yang sudah kamu simpan terkumpul: {Object.keys(received).length} dari {total} soal. Pilihan yang belum disimpan tidak dihitung.</p>
+            {unsent > 0 && <p className="mt-2">{unsent} jawaban belum sempat terkirim karena koneksi terputus, jadi tidak ikut dihitung.</p>}
+          </>
+        )}
       </Dialog>
     </div>
   );

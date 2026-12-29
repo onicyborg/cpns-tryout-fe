@@ -13,8 +13,14 @@ import { useSubmit } from '@/lib/use-submit';
 /** Hanya alamat di web ini, supaya tautan masuk tidak bisa mengarahkan ke situs lain. */
 function returnPath() {
   const value = new URLSearchParams(window.location.search).get('kembali');
-  const url = value ? new URL(value, window.location.origin) : null;
-  return url?.origin === window.location.origin && value?.startsWith('/') ? url.pathname + url.search : '/beranda';
+  if (!value?.startsWith('/')) return '/beranda';
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.origin === window.location.origin ? url.pathname + url.search : '/beranda';
+  } catch {
+    // Misalnya "//", yang tidak bisa dibaca sebagai alamat.
+    return '/beranda';
+  }
 }
 
 export function LoginForm() {
