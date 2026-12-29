@@ -48,12 +48,12 @@ function Content({ visual, step }: Props) {
     case 'table':
       return (
         <table className="mx-auto border-separate border-spacing-1 text-center">
-          <thead><tr>{visual.head.map((h, i) => <th key={i} className="px-3 py-1 text-kecil font-semibold text-abu">{h}</th>)}</tr></thead>
+          <thead><tr>{visual.head.map((h, i) => <th key={i} className="px-1.5 py-1 sm:px-3 text-kecil font-semibold text-abu">{h}</th>)}</tr></thead>
           <tbody>
             {visual.rows.map((row, r) => (
               <tr key={r}>
                 {row.map((cell, c) => (
-                  <td key={c} className={`min-w-14 rounded-tombol border-2 px-3 py-2 font-bold transition-colors duration-300 ${cell.mark && cell.mark <= step ? 'border-hijau bg-hijau-muda text-hijau' : cell.at <= step ? boxTone(cell.at, step) : 'border-garis bg-putih'}`}>
+                  <td key={c} className={`min-w-14 rounded-tombol border-2 px-1.5 py-2 sm:px-3 ${row.length > 2 ? 'max-sm:text-kecil' : ''} font-bold transition-colors duration-300 ${cell.mark && cell.mark <= step ? 'border-hijau bg-hijau-muda text-hijau' : cell.at <= step ? boxTone(cell.at, step) : 'border-garis bg-putih'}`}>
                     <span className={reveal(cell.at <= step)}>{cell.text}</span>
                   </td>
                 ))}
