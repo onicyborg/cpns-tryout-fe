@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   title: { default: 'Jitu, latihan SKD CPNS', template: '%s | Jitu' },
   description: 'Cepat, tepat, paham caranya.',
   robots: { index: false, follow: false },
+  // Kartu pratinjau saat tautan dibagikan. Gambarnya app/opengraph-image.png, judul dan keterangannya ikut tiap halaman.
+  metadataBase: new URL('https://jitu.geats.web.id'),
+  openGraph: { type: 'website', siteName: 'Jitu', locale: 'id_ID' },
+  twitter: { card: 'summary_large_image' },
 };
 export const viewport: Viewport = { themeColor: '#161B3D' };
 
