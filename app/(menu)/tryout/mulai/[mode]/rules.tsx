@@ -39,9 +39,9 @@ export function Rules({ mode }: { mode: Mode }) {
               <ul className="susun space-y-5">
                 <Rule icon={Clock} title={`${questions} soal, ${time} menit`}>Waktu mulai berjalan begitu kamu menekan Mulai.</Rule>
                 <Rule icon={Timer} title="Waktu tidak berhenti">Waktu tetap berjalan walaupun halaman ditutup atau internet terputus.</Rule>
-                <Rule icon={Check} title="Simpan setiap jawaban">Jawaban baru dihitung setelah kamu menekan “Simpan dan lanjutkan”.</Rule>
-                <Rule icon={SkipForward} title="Boleh melewati soal">Tekan “Lewatkan soal ini”, lalu kembali lewat nomor soal. Tandai “Ragu-ragu” kalau mau memeriksanya lagi.</Rule>
-                <Rule icon={Lock} title="Tombol Selesai">“Selesai ujian” aktif setelah semua soal dijawab. Kalau waktu habis, ujian berakhir sendiri.</Rule>
+                <Rule icon={Check} title="Simpan setiap jawaban">Jawaban baru dihitung setelah kamu menekan “Simpan & lanjut”. Di soal terakhir, jawabannya tersimpan saat kamu menekan “Selesaikan ujian”.</Rule>
+                <Rule icon={SkipForward} title="Boleh melewati soal">Tekan “Lewati”, lalu kembali lewat nomor soal. Tandai “Ragu-ragu” kalau mau memeriksanya lagi.</Rule>
+                <Rule icon={Lock} title="Tombol Selesai">Ujian baru bisa diselesaikan setelah semua soal dijawab. Kalau waktu habis, ujian berakhir sendiri.</Rule>
               </ul>
               <p className="mt-5 text-kecil text-abu">Jumlah soal per kategori adalah perkiraan. Aturan resmi hanya menetapkan jumlah per subtes.</p>
               {active ? (

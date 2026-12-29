@@ -84,7 +84,7 @@ export function MiniExam() {
             </div>
             <p className="mb-4 text-soal">{question.body}</p>
             <Options body="" options={question.options} images={{ body: [], options: {} }} name={`contoh-${position}`} value={choice} onChange={setChoice} />
-            <Button disabled={!choice} onClick={save} className="mt-4 max-sm:w-full">Simpan dan lanjutkan</Button>
+            <Button disabled={!choice} onClick={save} className="mt-4 max-sm:w-full">Simpan & lanjut</Button>
           </div>
           <div className="max-md:order-first">
             <p className="mb-2 text-kecil font-semibold text-abu">Nomor soal</p>

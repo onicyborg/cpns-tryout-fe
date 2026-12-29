@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, EyeOff, Flag, Grid3x3, WifiOff, X } from 'lucide-react';
+import { ChevronLeft, Eye, EyeOff, Flag, Grid3x3, WifiOff, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -77,7 +77,8 @@ function ExamScreen({ exam }: { exam: Exam }) {
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
   const open = (to: number) => (unsaved && to !== position ? setAsking({ type: 'leave', to }) : go(to));
-  const after = position < total ? position + 1 : (firstEmpty(position) ?? position);
+  const last = position === total;
+  const emptyNext = firstEmpty(position) ?? position;
 
   function saveAndGo(to: number) {
     if (!choice) return;
@@ -100,10 +101,12 @@ function ExamScreen({ exam }: { exam: Exam }) {
   }
 
   const askFinish = () => {
+    // Di soal terakhir tidak ada tombol simpan, jadi jawabannya disimpan di sini.
+    if (last && unsaved) save(position, choice);
     setMessage(null);
     setAsking({ type: 'finish', remaining: remainingUntil(endsAt) });
   };
-  const finishButton = <Button disabled={!complete} onClick={askFinish} title={complete ? undefined : 'Aktif setelah semua soal dijawab'}>Selesai ujian</Button>;
+  const finishButton = <Button disabled={!complete} onClick={askFinish} title={complete ? undefined : 'Aktif setelah semua soal dijawab'}>Selesaikan ujian</Button>;
   const numbers = <NumberGrid key={Math.floor((position - 1) / 40)} total={total} answers={answers} marks={marks} current={position} onPick={open} />;
   const unsent = Object.keys(queue).length;
 
@@ -165,10 +168,19 @@ function ExamScreen({ exam }: { exam: Exam }) {
             <Options {...question} name={`soal-${position}`} value={choice} onChange={setChoice} />
           </div>
           <div className="mt-4 flex gap-3 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:gap-2 max-lg:border-t max-lg:border-garis max-lg:bg-kartu max-lg:p-4 max-lg:pb-[max(16px,env(safe-area-inset-bottom))]">
-            <Button disabled={!choice} onClick={() => saveAndGo(after)} className="max-lg:order-last max-lg:grow">Simpan dan lanjutkan</Button>
-            <Button variant="kedua" onClick={() => go(after)}><span>Lewatkan<span className="max-sm:sr-only"> soal ini</span></span></Button>
+            <Button variant="kedua" disabled={position === 1} onClick={() => open(position - 1)} className="lg:mr-auto">
+              <ChevronLeft aria-hidden size={20} strokeWidth={1.75} className="-ml-1 max-sm:-mr-1" /><span className={last ? '' : 'max-sm:sr-only'}>Sebelumnya</span>
+            </Button>
+            {last ? (
+              <Button onClick={askFinish} className="max-lg:grow">Selesaikan ujian</Button>
+            ) : (
+              <>
+                <Button variant="kedua" onClick={() => go(position + 1)} className="max-sm:px-3">Lewati</Button>
+                <Button disabled={!choice} onClick={() => saveAndGo(position + 1)} className="max-lg:grow max-sm:px-3">Simpan & lanjut</Button>
+              </>
+            )}
           </div>
-          {complete && <p role="status" className="mt-4">Semua soal sudah dijawab. Periksa lagi kalau perlu, lalu tekan “Selesai ujian”.</p>}
+          {complete && <p role="status" className="mt-4">Semua soal sudah dijawab. Periksa lagi kalau perlu, lalu tekan “Selesaikan ujian”.</p>}
           <p className="mt-4 text-center text-kecil text-abu lg:hidden">Web latihan, bukan situs BKN</p>
         </div>
         <aside aria-label="Nomor soal" className="max-lg:hidden">
@@ -207,7 +219,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
       </Dialog>
       <Dialog
         title="Selesaikan ujian?"
-        open={asking?.type === 'finish' && !timeUp}
+        open={asking?.type === 'finish' && complete && !timeUp}
         onClose={finishing ? undefined : () => setAsking(null)}
         actions={
           <>
@@ -224,6 +236,14 @@ function ExamScreen({ exam }: { exam: Exam }) {
         )}
         {marks.length > 0 && <p className="mt-2">Masih ada {marks.length} soal yang kamu tandai ragu-ragu: nomor {marks.join(', ')}.</p>}
         {message && <div className="mt-3"><Notice tone="galat">{message}</Notice></div>}
+      </Dialog>
+      <Dialog
+        title="Belum bisa diselesaikan"
+        open={asking?.type === 'finish' && !complete && !timeUp}
+        onClose={() => setAsking(null)}
+        actions={<Button onClick={() => go(emptyNext)}>{emptyNext === position ? 'Kembali ke soal' : `Ke soal nomor ${emptyNext}`}</Button>}
+      >
+        <p>Masih ada {total - answered} soal yang belum dijawab. Ujian bisa diselesaikan setelah semuanya dijawab, atau berakhir sendiri saat waktu habis.</p>
       </Dialog>
       <Dialog
         title="Waktu habis"
