@@ -13,3 +13,5 @@ Buka http://localhost:3000. Semua alamat `/api` diteruskan ke backend di `API_UR
 Sebelum menganggap perubahan selesai: `pnpm lint`, `pnpm typecheck`, `pnpm build`.
 
 Warna, ukuran huruf, dan sudut diatur di `app/globals.css` sesuai brand identity Jitu.
+
+Rilis ke VPS lewat branch `development`. Caranya ada di `deploy/VPS.md` di repo cpns-tryout-be.
