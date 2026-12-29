@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { Visual } from '@/lib/types';
+import type { CellImage, Visual } from '@/lib/types';
 
 type Props = { visual: Visual; step: number };
 
@@ -53,8 +53,8 @@ function Content({ visual, step }: Props) {
             {visual.rows.map((row, r) => (
               <tr key={r}>
                 {row.map((cell, c) => (
-                  <td key={c} className={`min-w-14 rounded-tombol border-2 px-1.5 py-2 sm:px-3 ${row.length > 2 ? 'max-sm:text-kecil' : ''} font-bold transition-colors duration-300 ${cell.mark && cell.mark <= step ? 'border-hijau bg-hijau-muda text-hijau' : cell.at <= step ? boxTone(cell.at, step) : 'border-garis bg-putih'}`}>
-                    <span className={reveal(cell.at <= step)}>{cell.text}</span>
+                  <td key={c} className={`min-w-14 rounded-tombol border-2 ${cell.image ? 'p-1' : 'px-1.5 py-2 sm:px-3'} ${row.length > 2 ? 'max-sm:text-kecil' : ''} font-bold transition-colors duration-300 ${cell.mark && cell.mark <= step ? 'border-hijau bg-hijau-muda text-hijau' : cell.at <= step ? boxTone(cell.at, step) : 'border-garis bg-putih'}`}>
+                    {cell.image ? <Crop {...cell.image} visible={cell.at <= step} /> : <span className={reveal(cell.at <= step)}>{cell.text}</span>}
                   </td>
                 ))}
               </tr>
@@ -126,6 +126,20 @@ function Sequence({ visual: { terms, answer, answerAt, rows }, step }: { visual:
         )),
       )}
     </div>
+  );
+}
+
+/** Satu panel yang dipotong dari gambar soal. Sebelum gilirannya, tempatnya berisi tanda tanya. */
+function Crop({ hash, size: [width, height], box, visible }: CellImage & { visible: boolean }) {
+  const [x, y, w, h] = box;
+  return (
+    <span className="relative mx-auto grid size-14 sm:size-16 place-items-center">
+      <span className={`absolute ${reveal(!visible)}`}>?</span>
+      <svg viewBox={box.join(' ')} className={`size-full rounded-sm ${reveal(visible)}`}>
+        {/* svg dalam memotong tepat di kotaknya, supaya panel sebelah tidak ikut terlihat kalau panelnya tidak persegi */}
+        <svg x={x} y={y} width={w} height={h} viewBox={box.join(' ')}><image href={`/api/v1/images/${hash}`} width={width} height={height} /></svg>
+      </svg>
+    </span>
   );
 }
 

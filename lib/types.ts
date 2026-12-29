@@ -12,10 +12,13 @@ export type QuestionContent = {
 export type Category = { code: string; name: string; subtest: Subtest };
 
 type Timed = { text: string; at: number };
+/** `box` adalah bagian gambar yang ditampilkan (x, y, lebar, tinggi) dari gambar berukuran `size`. */
+export type CellImage = { hash: string; size: [number, number]; box: [number, number, number, number] };
+type Cell = Timed & { mark?: number; image?: CellImage };
 export type Visual =
   | { type: 'sequence'; terms: string[]; answer: string | string[]; answerAt: number; rows: { from: number; span: number; every?: number; labels: Timed[] }[] }
   | { type: 'lines'; lines: (Timed & { note?: string })[] }
-  | { type: 'table'; head: string[]; rows: (Timed & { mark?: number })[][] }
+  | { type: 'table'; head: string[]; rows: Cell[][] }
   | { type: 'chain'; nodes: Timed[] }
   | { type: 'sets'; sets: Timed[] }
   | { type: 'figures'; columns: number; cells: { shape: 'arrow' | 'triangle' | 'square' | 'circle' | 'dots'; turn: number; count: number; filled: boolean; at: number; answer: boolean }[] };
