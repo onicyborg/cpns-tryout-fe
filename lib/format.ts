@@ -1,4 +1,4 @@
-import type { Mode, Scores, Subtest, Weak } from './types';
+import type { Mode, Scores, Subtest, SubtestScore, Weak } from './types';
 
 export const MODES: Record<Mode, string> = { FULL: 'Simulasi penuh', TWK: 'TWK saja', TIU: 'TIU saja', TKP: 'TKP saja' };
 export const SUBTESTS: Record<Subtest, string> = { TWK: 'Tes Wawasan Kebangsaan', TIU: 'Tes Intelegensia Umum', TKP: 'Tes Karakteristik Pribadi' };
@@ -44,3 +44,15 @@ export function verdict({ subtests }: Scores) {
 
 export const weakText = ({ subtest, questions, points }: Weak) =>
   subtest === 'TKP' ? `TKP, ${points} dari ${questions * 5} poin` : `${subtest}, ${points / 5} dari ${questions} benar`;
+
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} dan ${names.at(-1)}` : names[0]);
+
+/** Kalimat yang memberi tahu subtes mana yang sudah lewat dan berapa kurangnya. */
+export function explainScores(subtests: SubtestScore[]) {
+  const passed = subtests.filter((s) => s.passed).map((s) => s.subtest);
+  const short = subtests.filter((s) => !s.passed).map(({ subtest, threshold, points }) => {
+    const gap = threshold - points;
+    return `${subtest} kurang ${gap} poin${subtest === 'TKP' ? '' : `, setara ${Math.ceil(gap / 5)} soal benar`}.`;
+  });
+  return [passed.length ? `${list(passed)} sudah lewat.` : '', ...short].join(' ').trim();
+}

@@ -10,17 +10,17 @@ export function QuestionBody({ body, images }: Pick<QuestionContent, 'body' | 'i
   return (
     <div className="space-y-4 text-soal">
       <RichText>{body}</RichText>
-      {images.body.map(({ hash }) => <img key={hash} src={src(hash)} alt="Gambar soal" className="h-52 w-full rounded-tombol bg-putih object-contain object-left max-sm:h-40" />)}
+      {images.body.map(({ hash }) => <img key={hash} src={src(hash)} alt="Gambar soal" className="h-56 w-full rounded-tombol border border-garis bg-putih object-contain object-left p-3 max-sm:h-40" />)}
     </div>
   );
 }
 
 const hasPictures = (images: QuestionContent['images']) => Object.keys(images.options).length > 0;
 const layout = (pictures: boolean) => (pictures ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5' : 'grid gap-2.5');
-const Picture = ({ hash, letter }: { hash: string; letter: Letter }) => <img src={src(hash)} alt={`Gambar pilihan ${letter}`} className="mx-auto h-24 w-full object-contain" />;
+const Picture = ({ hash, letter }: { hash: string; letter: Letter }) => <img src={src(hash)} alt={`Gambar pilihan ${letter}`} className="mx-auto h-24 w-full rounded-tombol bg-putih object-contain p-1" />;
 /* eslint-enable @next/next/no-img-element */
 
-const letterClass = 'grid size-7 shrink-0 place-items-center rounded-tombol font-bold';
+const letterClass = 'grid size-8 shrink-0 place-items-center rounded-full font-bold transition-colors';
 
 type OptionsProps = QuestionContent & { name: string; value: Letter | null; onChange: (letter: Letter) => void; disabled?: boolean };
 export function Options({ options, images, name, value, onChange, disabled }: OptionsProps) {
@@ -33,12 +33,12 @@ export function Options({ options, images, name, value, onChange, disabled }: Op
         return (
           <label
             key={letter}
-            className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-tombol border-2 px-3 py-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo ${picture ? 'flex-col-reverse' : ''} ${
-              value === letter ? 'border-indigo bg-indigo-muda' : 'border-batas/60 bg-putih hover:border-indigo'
+            className={`flex min-h-13 cursor-pointer items-center gap-3 rounded-tombol border-2 px-3 py-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo ${picture ? 'flex-col-reverse' : ''} ${
+              value === letter ? 'border-indigo bg-indigo-muda' : 'border-batas/50 bg-kartu hover:border-indigo hover:bg-lapis/60'
             }`}
           >
             <input type="radio" name={name} value={letter} checked={value === letter} onChange={() => onChange(letter)} className="sr-only" />
-            <span className={`${letterClass} ${value === letter ? 'bg-indigo text-putih' : 'bg-latar'}`}>{letter}</span>
+            <span className={`${letterClass} ${value === letter ? 'bg-indigo-kuat text-putih' : 'bg-lapis text-abu'}`}>{letter}</span>
             {picture ? <Picture hash={picture.hash} letter={letter} /> : <RichText>{options[letter]}</RichText>}
           </label>
         );
@@ -48,17 +48,17 @@ export function Options({ options, images, name, value, onChange, disabled }: Op
 }
 
 type Mark = { box: string; badge: string; note?: React.ReactNode };
-const PLAIN: Mark = { box: 'border-garis bg-putih', badge: 'bg-latar text-abu' };
-const GREEN = { box: 'border-hijau bg-hijau-muda', badge: 'bg-hijau text-putih' };
+const PLAIN: Mark = { box: 'border-garis bg-kartu', badge: 'bg-lapis text-abu' };
+const GREEN = { box: 'border-hijau bg-hijau-muda', badge: 'bg-hijau-kuat text-putih' };
 
 function markFor(letter: Letter, answer: Letter | null, key: Letter | null, weights: Record<Letter, number> | null): Mark {
   const chosen = letter === answer;
   if (weights) {
     if (weights[letter] === 5) return { ...GREEN, note: <span className="text-hijau">{chosen ? 'Jawabanmu, nilai tertinggi' : 'Nilai tertinggi'}</span> };
-    return chosen ? { box: 'border-indigo bg-indigo-muda', badge: 'bg-indigo text-putih', note: <span className="text-indigo">Jawabanmu</span> } : PLAIN;
+    return chosen ? { box: 'border-indigo bg-indigo-muda', badge: 'bg-indigo-kuat text-putih', note: <span className="text-indigo">Jawabanmu</span> } : PLAIN;
   }
   if (letter === key) return { ...GREEN, note: <span className="flex items-center gap-1 text-hijau"><Check aria-hidden size={16} strokeWidth={2.5} />{chosen ? 'Jawabanmu benar' : 'Kunci jawaban'}</span> };
-  if (chosen) return { box: 'border-merah bg-merah-muda', badge: 'bg-merah text-putih', note: <span className="flex items-center gap-1 text-merah-teks"><X aria-hidden size={16} strokeWidth={2.5} />Jawabanmu</span> };
+  if (chosen) return { box: 'border-merah bg-merah-muda', badge: 'bg-merah-kuat text-putih', note: <span className="flex items-center gap-1 text-merah-teks"><X aria-hidden size={16} strokeWidth={2.5} />Jawabanmu</span> };
   return PLAIN;
 }
 
@@ -71,7 +71,7 @@ export function ReviewOptions({ options, images, answer, answerKey, weights }: R
         const mark = markFor(letter, answer, answerKey, weights);
         const picture = images.options[letter];
         return (
-          <li key={letter} className={`flex min-h-12 items-center gap-3 rounded-tombol border-2 px-3 py-2 ${mark.box}`}>
+          <li key={letter} className={`flex min-h-13 items-center gap-3 rounded-tombol border-2 px-3 py-2 ${mark.box}`}>
             <span className={`${letterClass} ${mark.badge}`}>{letter}</span>
             <div className="min-w-0 grow">
               {picture ? <Picture hash={picture.hash} letter={letter} /> : <RichText>{options[letter]}</RichText>}

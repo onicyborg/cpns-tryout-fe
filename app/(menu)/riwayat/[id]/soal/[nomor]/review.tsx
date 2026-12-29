@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { Loaded } from '@/components/loaded';
 import { ReviewView } from '@/components/question/review';
+import { ReviewSkeleton } from '@/components/question/review-skeleton';
 import { buttonClass, type ButtonVariant } from '@/components/ui/button';
 import { formatDay } from '@/lib/format';
 import { needsReview, type Letter, type Result, type Review } from '@/lib/types';
@@ -30,7 +31,7 @@ export function TryoutReview({ id, position, all }: { id: string; position: numb
         <h1 className="text-judul">Pembahasan</h1>
         <div className="max-lg:hidden">{move}</div>
       </div>
-      <Loaded swr={swr}>{(review) => <ReviewView key={position} review={review} answer={review.answer} label={`Soal ${position}, ${review.category.subtest} ${review.category.name}`} />}</Loaded>
+      <Loaded swr={swr} skeleton={<ReviewSkeleton />}>{(review) => <ReviewView key={position} review={review} answer={review.answer} label={`Soal ${position}, ${review.category.subtest} ${review.category.name}`} />}</Loaded>
       <div className="mt-5 lg:hidden">{move}</div>
     </>
   );

@@ -7,18 +7,31 @@ import { useSWRConfig } from 'swr';
 import { Button, buttonClass } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
+import { Avatar } from '@/components/navigation';
+import { panelClass } from '@/components/ui/panel';
+import { Segmented } from '@/components/ui/segmented';
 import { useUser, type User } from '@/components/user-provider';
 import { api } from '@/lib/api';
 import { clearQueues } from '@/lib/exam-queue';
+import { chooseTheme, useThemeChoice } from '@/lib/theme';
 import { useSubmit } from '@/lib/use-submit';
 
-const card = 'rounded-panel border border-garis bg-putih p-6 max-lg:p-4';
+const card = panelClass;
+const CHOICES = [['light', 'Terang'], ['dark', 'Gelap'], ['system', 'Ikut perangkat']] as const;
 
 export function Profile() {
-  const { role } = useUser();
+  const { name, email, role } = useUser();
+  const choice = useThemeChoice() ?? 'system';
   return (
-    <div className="mx-auto max-w-[640px] space-y-5">
-      <h1 className="text-judul">Profil</h1>
+    <div className="susun mx-auto max-w-[680px] space-y-5">
+      <header className="mb-7 flex items-center gap-5">
+        <Avatar name={name} className="size-18 text-judul" />
+        <div className="min-w-0"><h1 className="text-judul">Profil</h1><p className="truncate text-abu">{email}</p></div>
+      </header>
+      <section className={`${card} flex flex-wrap items-center justify-between gap-4`}>
+        <div><h2 className="text-bagian">Tampilan</h2><p className="text-kecil text-abu">Pilihan ini hanya berlaku di perangkat ini.</p></div>
+        <Segmented label="Tampilan" value={choice} onChange={chooseTheme} options={CHOICES} />
+      </section>
       <NameForm />
       <PasswordForm />
       {role === 'ADMIN' && (
@@ -48,7 +61,7 @@ function NameForm() {
       {message && <Notice tone="galat">{message}</Notice>}
       <Field label="Nama" name="name" autoComplete="name" defaultValue={name} error={fields.name} />
       <Field label="Email" name="email" type="email" value={email} disabled hint="Email tidak bisa diganti." />
-      <Button type="submit" disabled={pending}>{pending ? 'Sedang menyimpan…' : 'Simpan nama'}</Button>
+      <Button type="submit" loading={pending}>{pending ? 'Sedang menyimpan…' : 'Simpan nama'}</Button>
     </form>
   );
 }
@@ -69,7 +82,7 @@ function PasswordForm() {
       {message && <Notice tone="galat">{message}</Notice>}
       <Field label="Kata sandi sekarang" name="currentPassword" type="password" autoComplete="current-password" error={fields.currentPassword} />
       <Field label="Kata sandi baru" name="newPassword" type="password" autoComplete="new-password" hint="Minimal 8 karakter. Perangkat lain akan dikeluarkan." error={fields.newPassword} />
-      <Button type="submit" variant="kedua" disabled={pending}>{pending ? 'Sedang mengganti…' : 'Ganti kata sandi'}</Button>
+      <Button type="submit" variant="kedua" loading={pending}>{pending ? 'Sedang mengganti…' : 'Ganti kata sandi'}</Button>
     </form>
   );
 }
@@ -89,7 +102,7 @@ function Logout() {
           <h2 className="text-bagian">Keluar dari akun</h2>
           <p className="mt-1 text-kecil text-abu">Tryout yang masih berjalan tetap tersimpan, dan waktunya tetap berjalan.</p>
         </div>
-        <Button type="submit" variant="kedua" disabled={pending}>Keluar</Button>
+        <Button type="submit" variant="kedua" loading={pending}>Keluar</Button>
       </div>
       {message && <div className="mt-4"><Notice tone="galat">{message}</Notice></div>}
     </form>

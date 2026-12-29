@@ -23,7 +23,7 @@ export function InviteView() {
     void swr.mutate(data, { revalidate: false });
   };
   return (
-    <div className="max-w-[560px]">
+    <div className="max-w-[600px]">
       <Loaded swr={swr}>
         {({ invite }) => (
           <Panel>
@@ -51,17 +51,17 @@ function Active({ invite: { code, maxUses, usedCount }, onDone }: { invite: Invi
     <>
       <div className="flex items-center justify-between"><h2 className="text-bagian">Kode aktif</h2>{full ? <Tag tone="merah">Kuota habis</Tag> : <Tag tone="hijau">Aktif</Tag>}</div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-judul [overflow-wrap:anywhere]">{code}</p>
+        <p className="text-besar max-sm:text-judul [overflow-wrap:anywhere]">{code}</p>
         <Button variant="kedua" onClick={() => navigator.clipboard.writeText(code).then(() => setCopied(true), () => setCopied(false))}><Copy aria-hidden size={18} strokeWidth={1.75} />{copied ? 'Tersalin' : 'Salin'}</Button>
       </div>
       <p role="status" className="text-kecil text-abu">{copied === false && 'Browser menolak menyalin. Salin kodenya secara manual.'}</p>
       <p className="mt-2 mb-2">{usedCount} dari {maxUses} terpakai</p>
-      <div aria-hidden className="mb-5 h-2 overflow-hidden rounded-full bg-garis"><div className={`h-full ${full ? 'bg-merah' : 'bg-indigo'}`} style={{ width: `${Math.min(100, (usedCount / maxUses) * 100)}%` }} /></div>
+      <div aria-hidden className="mb-5 h-2 overflow-hidden rounded-full bg-garis"><div className={`h-full origin-left animate-lebar rounded-full ${full ? 'bg-merah' : 'bg-indigo'}`} style={{ width: `${Math.min(100, (usedCount / maxUses) * 100)}%` }} /></div>
       <form onSubmit={onSubmit} className="space-y-3">
         <Field label="Batas pemakaian" name="maxUses" inputMode="numeric" defaultValue={maxUses} error={fields.maxUses} hint="Angkanya tidak boleh lebih kecil dari yang sudah terpakai." />
         {message && <Notice tone="galat">{message}</Notice>}
         {saved && <Notice tone="berhasil">Batas pemakaian sudah disimpan.</Notice>}
-        <Button type="submit" disabled={pending}>Simpan batas</Button>
+        <Button type="submit" loading={pending}>Simpan batas</Button>
       </form>
     </>
   );
@@ -74,7 +74,7 @@ function Create({ onDone, onCancel }: { onDone: (data: Data) => void; onCancel: 
       <Field label="Kode" name="code" autoComplete="off" autoCapitalize="characters" maxLength={30} error={fields.code} hint="4 sampai 30 huruf, angka, atau tanda hubung." />
       <Field label="Batas pemakaian" name="maxUses" inputMode="numeric" defaultValue={25} error={fields.maxUses} />
       {message && <Notice tone="galat">{message}</Notice>}
-      <div className="flex flex-wrap justify-end gap-3 max-sm:flex-col-reverse"><Button variant="kedua" onClick={onCancel}>Batal</Button><Button type="submit" disabled={pending}>Buat dan aktifkan</Button></div>
+      <div className="flex flex-wrap justify-end gap-3 max-sm:flex-col-reverse"><Button variant="kedua" onClick={onCancel}>Batal</Button><Button type="submit" loading={pending}>Buat dan aktifkan</Button></div>
     </form>
   );
 }

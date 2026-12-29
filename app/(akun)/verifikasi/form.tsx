@@ -44,7 +44,7 @@ export function VerifyEmail() {
       <Heading title="Verifikasi emailmu">Tekan tombol ini untuk mengaktifkan akunmu.</Heading>
       <div className="mt-4 space-y-4">
         {message && <Notice tone="galat">{message}</Notice>}
-        <Button type="submit" disabled={pending} className="w-full">{pending ? 'Sedang memverifikasi…' : 'Verifikasi email'}</Button>
+        <Button type="submit" loading={pending} className="w-full">{pending ? 'Sedang memverifikasi…' : 'Verifikasi email'}</Button>
       </div>
     </form>
   );

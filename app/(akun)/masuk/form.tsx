@@ -37,7 +37,7 @@ export function LoginForm() {
       <Field label="Email" name="email" type="email" autoComplete="username" error={fields.email} />
       <Field label="Kata sandi" name="password" type="password" autoComplete="current-password" error={fields.password} />
       <Link href="/lupa-kata-sandi" className={`${linkClass} -mt-2`}>Lupa kata sandi?</Link>
-      <Button type="submit" disabled={pending} className="w-full">{pending ? 'Sedang masuk…' : 'Masuk'}</Button>
+      <Button type="submit" loading={pending} className="w-full">{pending ? 'Sedang masuk…' : 'Masuk'}</Button>
       <p className="text-abu">Belum punya akun? <Link href="/daftar" className={`${linkClass} ml-1`}>Daftar</Link></p>
     </form>
   );

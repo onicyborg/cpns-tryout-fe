@@ -31,7 +31,7 @@ export function ForgotPassword() {
       <Heading title="Lupa kata sandi">Masukkan emailmu. Kami kirim tautan untuk membuat kata sandi baru.</Heading>
       {message && <Notice tone="galat">{message}</Notice>}
       <Field label="Email" name="email" type="email" autoComplete="username" error={fields.email} />
-      <Button type="submit" disabled={pending} className="w-full">{pending ? 'Sedang mengirim…' : 'Kirim tautan'}</Button>
+      <Button type="submit" loading={pending} className="w-full">{pending ? 'Sedang mengirim…' : 'Kirim tautan'}</Button>
       <BackToLogin />
     </form>
   );

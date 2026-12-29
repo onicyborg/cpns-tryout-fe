@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Loaded } from '@/components/loaded';
 import { MoreButton } from '@/components/more-button';
+import { Trend } from './trend';
 import { Points, VerdictTag } from '@/components/tryout-rows';
 import { buttonClass } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { Segmented } from '@/components/ui/segmented';
+import { SkeletonPanel, SkeletonRows } from '@/components/ui/skeleton';
 import { Cell, Row, Table } from '@/components/ui/table';
 import { formatDate, MODES } from '@/lib/format';
 import type { Mode, PracticeRow, TryoutRow } from '@/lib/types';
@@ -20,7 +22,7 @@ export function HistoryView() {
   const [kind, setKind] = useState<'TRYOUT' | 'PRACTICE'>('TRYOUT');
   return (
     <>
-      <h1 className="mb-5 text-judul">Riwayat</h1>
+      <h1 className="mb-5 text-besar max-sm:text-judul">Riwayat</h1>
       <div className="mb-5"><Segmented full label="Jenis riwayat" value={kind} onChange={setKind} options={[['TRYOUT', 'Tryout'], ['PRACTICE', 'Latihan kategori']]} /></div>
       {kind === 'TRYOUT' ? <Tryouts /> : <Practices />}
     </>
@@ -32,14 +34,15 @@ function Tryouts() {
   const { swr, items, more, loadingMore } = usePages<TryoutRow>(`/history?kind=TRYOUT${mode && `&mode=${mode}`}`);
   return (
     <>
-      <div role="group" aria-label="Saring menurut mode" className="mb-5 flex flex-wrap gap-2">
+      <div role="group" aria-label="Saring menurut mode" className="mb-5 flex flex-wrap gap-2 max-sm:gap-1.5">
         {FILTERS.map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className={`min-h-11 rounded-tombol border px-3 font-medium ${mode === value ? 'border-indigo bg-indigo text-putih' : 'border-batas bg-putih hover:bg-indigo-muda'}`}>{label}</button>
+          <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className={`min-h-11 rounded-tombol border px-4 font-semibold max-sm:grow max-sm:px-2 transition-colors ${mode === value ? 'border-indigo-kuat bg-indigo-kuat text-putih' : 'border-batas/60 bg-kartu hover:border-indigo hover:text-indigo'}`}>{label}</button>
         ))}
       </div>
-      <Loaded swr={swr}>
+      <Loaded swr={swr} skeleton={<SkeletonPanel><SkeletonRows rows={5} /></SkeletonPanel>}>
         {() => items.length ? (
           <>
+            <Trend rows={items} />
             <Table head={['Tanggal', 'Mode', 'Nilai', 'Status', '']}>
               {items.map(({ id, mode, finishedAt, scores }) => (
                 <Row key={id}>
@@ -69,7 +72,7 @@ function practiceResult({ status, answered, questions, scores, category }: Pract
 function Practices() {
   const { swr, items, more, loadingMore } = usePages<PracticeRow>('/history?kind=PRACTICE');
   return (
-    <Loaded swr={swr}>
+    <Loaded swr={swr} skeleton={<SkeletonPanel><SkeletonRows rows={5} /></SkeletonPanel>}>
       {() => items.length ? (
         <>
           <Table head={['Tanggal', 'Kategori', 'Subtes', 'Hasil', '']}>
@@ -93,5 +96,5 @@ function Practices() {
 }
 
 const Empty = ({ title, text, href, action }: { title: string; text: string; href: string; action: string }) => (
-  <Panel><h2 className="text-bagian">{title}</h2><p className="mt-2 mb-4">{text}</p><Link href={href} className={buttonClass()}>{action}</Link></Panel>
+  <Panel className="animate-muncul px-6 py-14 text-center"><h2 className="text-sedang">{title}</h2><p className="mx-auto mt-2 mb-6 max-w-[44ch] text-abu">{text}</p><Link href={href} className={buttonClass()}>{action}</Link></Panel>
 );

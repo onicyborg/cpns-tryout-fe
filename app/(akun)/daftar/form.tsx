@@ -30,7 +30,7 @@ export function RegisterForm() {
       <Field label="Email" name="email" type="email" autoComplete="username" hint="Tautan verifikasi dikirim ke email ini." error={fields.email} />
       <Field label="Kata sandi" name="password" type="password" autoComplete="new-password" hint="Minimal 8 karakter." error={fields.password} />
       <Field label="Kode undangan" name="inviteCode" autoComplete="off" autoCapitalize="characters" error={fields.inviteCode} />
-      <Button type="submit" disabled={pending} className="w-full">{pending ? 'Sedang membuat akun…' : 'Buat akun'}</Button>
+      <Button type="submit" loading={pending} className="w-full">{pending ? 'Sedang membuat akun…' : 'Buat akun'}</Button>
       <p className="text-abu">Sudah punya akun? <Link href="/masuk" className={`${linkClass} ml-1`}>Masuk</Link></p>
     </form>
   );

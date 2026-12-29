@@ -18,7 +18,7 @@ export function SearchBox({ label, onSearch }: { label: string; onSearch: (q: st
           clearTimeout(timer.current);
           timer.current = setTimeout(() => onSearch(target.value.trim()), 300);
         }}
-        className="h-11 w-full rounded-tombol border border-batas bg-putih pr-3 pl-10 placeholder:text-abu"
+        className="h-11 w-full rounded-tombol border border-batas bg-kartu pr-3 pl-10 transition-colors focus:border-indigo placeholder:text-abu"
       />
     </div>
   );

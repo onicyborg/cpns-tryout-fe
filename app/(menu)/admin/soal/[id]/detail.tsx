@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { Loaded } from '@/components/loaded';
 import { ReviewView } from '@/components/question/review';
+import { ReviewSkeleton } from '@/components/question/review-skeleton';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
@@ -27,7 +28,7 @@ export function QuestionDetail({ id }: { id: string }) {
   return (
     <>
       <Breadcrumb trail={[['/admin/soal', 'Soal']]} current={swr.data?.code ?? ''} />
-      <Loaded swr={swr}>
+      <Loaded swr={swr} skeleton={<ReviewSkeleton />}>
         {(question) => (
           <ReviewView
             review={question}

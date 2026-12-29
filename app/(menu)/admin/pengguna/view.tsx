@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Notice } from '@/components/ui/notice';
 import { Panel, Tag } from '@/components/ui/panel';
+import { SkeletonPanel, SkeletonRows } from '@/components/ui/skeleton';
 import { Cell, Row, Table } from '@/components/ui/table';
 import { useUser, type User } from '@/components/user-provider';
 import { api } from '@/lib/api';
@@ -39,7 +40,7 @@ export function UsersView() {
         <SearchBox label="Cari nama atau email" onSearch={setQ} />
         {swr.data && <p role="status" className="text-kecil text-abu">Menampilkan {items.length} dari {total} pengguna</p>}
       </div>
-      <Loaded swr={swr}>
+      <Loaded swr={swr} skeleton={<SkeletonPanel><SkeletonRows rows={8} /></SkeletonPanel>}>
         {() => items.length ? (
           <Table head={['Nama', 'Email', 'Terakhir masuk', 'Status', '']}>
             {items.map((user) => (
@@ -65,7 +66,7 @@ export function UsersView() {
           {message && <div className="mt-3"><Notice tone="galat">{message}</Notice></div>}
           <div className="mt-6 flex flex-wrap justify-end gap-3 max-sm:flex-col-reverse">
             <Button variant="kedua" onClick={() => setTarget(null)}>Batal</Button>
-            <Button type="submit" variant={disabling ? 'bahaya' : 'utama'} disabled={pending}>{disabling ? 'Matikan akun' : 'Aktifkan akun'}</Button>
+            <Button type="submit" variant={disabling ? 'bahaya' : 'utama'} loading={pending}>{disabling ? 'Matikan akun' : 'Aktifkan akun'}</Button>
           </div>
         </form>
       </Dialog>

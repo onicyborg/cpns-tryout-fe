@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Notice } from '@/components/ui/notice';
 import { Panel, Tag } from '@/components/ui/panel';
+import { SkeletonPanel, SkeletonRows } from '@/components/ui/skeleton';
 import { Cell, Row, Table } from '@/components/ui/table';
 import { api } from '@/lib/api';
 import { formatNumber } from '@/lib/format';
@@ -32,7 +33,7 @@ export function QuestionsView() {
     <>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <SearchBox label="Cari ID atau teks soal" onSearch={setQ} />
-        <select aria-label="Kategori" value={category} onChange={(e) => setCategory(e.target.value)} className="h-11 rounded-tombol border border-batas bg-putih px-3 max-lg:w-full">
+        <select aria-label="Kategori" value={category} onChange={(e) => setCategory(e.target.value)} className="h-11 rounded-tombol border border-batas bg-kartu px-3 transition-colors focus:border-indigo max-lg:w-full">
           <option value="">Semua kategori</option>
           {categories?.map((c) => <option key={c.code} value={c.code}>{c.subtest}, {c.name}</option>)}
         </select>
@@ -41,7 +42,7 @@ export function QuestionsView() {
       </div>
       <div className="space-y-5">
         <Loaded swr={settings}>{(data) => <License data={data} reload={() => settings.mutate()} />}</Loaded>
-        <Loaded swr={swr}>
+        <Loaded swr={swr} skeleton={<SkeletonPanel><SkeletonRows rows={8} /></SkeletonPanel>}>
           {() => items.length ? (
             <Table head={['ID', 'Kategori', 'Soal', 'Status', '']}>
               {items.map((item) => (
@@ -77,13 +78,13 @@ function License({ data: { openLicenseOnly, total, openLicense }, reload }: { da
         <p className="text-abu">{openLicenseOnly ? `${stopped} soal tidak dipakai di tryout baru. Yang dipakai ${formatNumber(openLicense)}.` : `${stopped} soal akan berhenti dipakai di tryout baru. Tersisa ${formatNumber(openLicense)}.`}</p>
       </div>
       <button type="button" role="switch" aria-checked={openLicenseOnly} aria-labelledby="lisensi" onClick={() => setAsking(true)} className="grid min-h-11 place-items-center rounded-tombol">
-        <span className={`block h-7 w-12 rounded-full p-0.5 transition-colors ${openLicenseOnly ? 'bg-indigo' : 'bg-batas'}`}><span className={`block size-6 rounded-full bg-putih transition-transform ${openLicenseOnly ? 'translate-x-5' : ''}`} /></span>
+        <span className={`block h-7 w-12 rounded-full p-0.5 transition-colors ${openLicenseOnly ? 'bg-indigo-kuat' : 'bg-batas'}`}><span className={`block size-6 rounded-full bg-putih transition-transform ${openLicenseOnly ? 'translate-x-5' : ''}`} /></span>
       </button>
       <Dialog title={openLicenseOnly ? 'Pakai semua soal lagi?' : `Matikan ${stopped} soal?`} open={asking} onClose={() => setAsking(false)}>
         <form onSubmit={onSubmit}>
           <p>{openLicenseOnly ? 'Soal tanpa izin sebar yang jelas akan muncul lagi di tryout dan latihan baru.' : 'Tryout dan latihan baru hanya memakai soal yang izin sebarnya jelas. Hasil lama tidak berubah, dan pilihan ini bisa dibatalkan.'}</p>
           {message && <div className="mt-3"><Notice tone="galat">{message}</Notice></div>}
-          <div className="mt-6 flex flex-wrap justify-end gap-3 max-sm:flex-col-reverse"><Button variant="kedua" onClick={() => setAsking(false)}>Batal</Button><Button type="submit" disabled={pending}>{openLicenseOnly ? 'Pakai semua soal' : 'Matikan soal'}</Button></div>
+          <div className="mt-6 flex flex-wrap justify-end gap-3 max-sm:flex-col-reverse"><Button variant="kedua" onClick={() => setAsking(false)}>Batal</Button><Button type="submit" loading={pending}>{openLicenseOnly ? 'Pakai semua soal' : 'Matikan soal'}</Button></div>
         </form>
       </Dialog>
     </Panel>

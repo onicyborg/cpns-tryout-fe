@@ -22,7 +22,7 @@ export function Dialog({ open, title, onClose, children, actions, sheet }: Props
         onClose?.();
       }}
       onClick={(e) => e.target === ref.current && onClose?.()}
-      className={`bg-putih p-0 text-tinta shadow-[0_16px_48px_rgb(27_33_64/0.24)] backdrop:bg-tinta/60 ${
+      className={`border border-garis bg-kartu p-0 text-tinta shadow-dialog backdrop:bg-malam/70 ${
         sheet ? 'mt-auto mb-0 max-h-[85dvh] w-full max-w-none rounded-t-panel' : 'm-auto w-[min(480px,calc(100vw-32px))] rounded-panel'
       }`}
     >

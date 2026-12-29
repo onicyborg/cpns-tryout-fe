@@ -18,7 +18,7 @@ type Props = { review: Review; answer: Letter | null; label: string; tag?: React
 export function ReviewView({ review, answer, label, tag, below }: Props) {
   const { category, material, weights, explanation, steps, quickTip, trap, source, revised, code } = review;
   return (
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]">
+    <div className="susun grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]">
       <div className="space-y-4">
         <Panel>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -39,7 +39,7 @@ export function ReviewView({ review, answer, label, tag, below }: Props) {
       </div>
       <div className="space-y-4">
         <Panel>
-          <h2 className="mb-4 text-bagian">{weights ? 'Mengapa nilainya begitu' : 'Langkah penyelesaian'}</h2>
+          <h2 className="mb-4 text-sedang">{weights ? 'Mengapa nilainya begitu' : 'Langkah penyelesaian'}</h2>
           {steps && <StepsPlayer key={code} {...steps} />}
           {explanation && <div className={steps ? 'mt-5 border-t border-garis pt-5' : ''}><RichText className="space-y-3">{explanation}</RichText></div>}
           {!steps && !explanation && <p className="text-abu">Pembahasan soal ini masih disusun. Sementara itu, pakai cara cepat dan penjelasan materi di bawah.</p>}
@@ -49,7 +49,7 @@ export function ReviewView({ review, answer, label, tag, below }: Props) {
             {quickTip ? <RichText>{quickTip}</RichText> : <Tips tips={material!.tips} />}
           </QuickTip>
         )}
-        {trap && <Panel><h2 className="mb-2 text-bagian">Jebakan</h2><RichText>{trap}</RichText></Panel>}
+        {trap && <Panel><h2 className="mb-2 text-sedang">Jebakan</h2><RichText>{trap}</RichText></Panel>}
         {material && <Fold title={`Penjelasan materi: ${category.name}`}><RichText className="space-y-3">{material.explanation}</RichText></Fold>}
       </div>
     </div>

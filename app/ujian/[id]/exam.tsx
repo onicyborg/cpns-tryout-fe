@@ -8,10 +8,12 @@ import useSWR from 'swr';
 import icon from '@/app/icon.png';
 import { Loaded } from '@/components/loaded';
 import { Options, QuestionBody } from '@/components/question/question';
+import { QuestionSkeleton } from '@/components/question/review-skeleton';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Notice } from '@/components/ui/notice';
-import { panelClass } from '@/components/ui/panel';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { useUser } from '@/components/user-provider';
 import { api, ApiError } from '@/lib/api';
 import { remainingUntil } from '@/lib/clock';
@@ -32,7 +34,7 @@ export function ExamLoader({ id }: { id: string }) {
     if (ended) router.replace(`/riwayat/${id}`);
   }, [ended, id, router]);
   if (ended) return <p role="status" className="grid min-h-dvh place-content-center text-abu">Membuka hasil…</p>;
-  if (!swr.data) return <main className="mx-auto max-w-3xl px-4 py-8"><Loaded swr={swr}>{() => null}</Loaded></main>;
+  if (!swr.data) return <main className="mx-auto max-w-3xl px-4 py-8"><Loaded swr={swr} skeleton={<><Skeleton className="mb-8 h-14 w-full" /><QuestionSkeleton /></>}>{() => null}</Loaded></main>;
   return <ExamScreen exam={swr.data} />;
 }
 
@@ -103,7 +105,8 @@ function ExamScreen({ exam }: { exam: Exam }) {
 
   return (
     <div className="min-h-dvh max-lg:pb-40">
-      <header className="sticky top-0 z-10 border-b border-garis bg-putih">
+      <header className="sticky top-0 z-10 border-b border-garis bg-kartu">
+        <div aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 bg-garis"><div className="h-full origin-left bg-hijau" style={{ transform: `scaleX(${answered / total})` }} /></div>
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 lg:px-10">
           <div className="flex items-center gap-3 max-lg:hidden">
             <Image src={icon} alt="" width={32} height={32} />
@@ -121,10 +124,11 @@ function ExamScreen({ exam }: { exam: Exam }) {
               <Fact label="Belum dijawab"><span className="text-merah-teks">{total - answered}</span></Fact>
             </dl>
             <Countdown endsAt={endsAt} onEnd={() => setTimeUp(true)} />
-            {finishButton}
+            <div className="flex items-center gap-3"><span className="max-lg:hidden"><ThemeToggle /></span>{finishButton}</div>
           </div>
           <div className="flex w-full items-center justify-between lg:hidden">
             <p className="text-kecil text-abu">Dijawab {answered} dari {total}</p>
+            <ThemeToggle className="ml-auto mr-3" />
             <button type="button" onClick={() => setAsking({ type: 'numbers' })} className="flex min-h-11 items-center gap-2 rounded-tombol px-1 font-semibold text-indigo">
               <Grid3x3 aria-hidden size={20} strokeWidth={1.75} />Nomor soal
             </button>
@@ -147,11 +151,11 @@ function ExamScreen({ exam }: { exam: Exam }) {
             <h1 ref={heading} tabIndex={-1} className="text-bagian outline-none">Soal nomor {position}</h1>
             <p className="text-kecil text-abu">{question.subtest}, {question.category}</p>
           </div>
-          <div className={`${panelClass} space-y-4 max-lg:border-0 max-lg:bg-transparent max-lg:p-0`}>
+          <div className="space-y-5 lg:rounded-panel lg:border lg:border-garis lg:bg-kartu lg:p-8">
             <QuestionBody {...question} />
             <Options {...question} name={`soal-${position}`} value={choice} onChange={setChoice} />
           </div>
-          <div className="mt-4 flex gap-3 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:flex-col max-lg:gap-2 max-lg:border-t max-lg:border-garis max-lg:bg-putih max-lg:p-4 max-lg:pb-[max(16px,env(safe-area-inset-bottom))]">
+          <div className="mt-4 flex gap-3 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:flex-col max-lg:gap-2 max-lg:border-t max-lg:border-garis max-lg:bg-kartu max-lg:p-4 max-lg:pb-[max(16px,env(safe-area-inset-bottom))]">
             <Button disabled={!choice} onClick={() => saveAndGo(after)}>Simpan dan lanjutkan</Button>
             <Button variant="kedua" onClick={() => go(after)}>Lewatkan soal ini</Button>
           </div>
@@ -160,7 +164,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
         </div>
         <aside aria-label="Nomor soal" className="max-lg:hidden">
           {showNumbers ? (
-            <div className="rounded-panel border border-garis bg-putih p-5">
+            <div className="rounded-panel border border-garis bg-kartu p-5">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-bagian">Nomor soal</h2>
                 <Button variant="teks" className="px-2" onClick={() => setShowNumbers(false)}><EyeOff aria-hidden size={20} strokeWidth={1.75} />Sembunyikan</Button>
@@ -199,7 +203,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
         actions={
           <>
             <Button variant="kedua" disabled={finishing} onClick={() => setAsking(null)}>Kembali ke soal</Button>
-            <Button disabled={finishing} onClick={() => void finish()}>{finishing ? 'Sedang menilai…' : 'Ya, selesaikan'}</Button>
+            <Button loading={finishing} onClick={() => void finish()}>{finishing ? 'Sedang menilai…' : 'Ya, selesaikan'}</Button>
           </>
         }
       >
@@ -244,7 +248,7 @@ function Countdown({ endsAt, onEnd }: { endsAt: string; onEnd: () => void }) {
   return (
     <div>
       <p className="text-kecil text-abu">Sisa waktu</p>
-      <p role="timer" className="text-[24px] leading-7 font-bold tabular-nums lg:text-angka">{formatClock(remaining)}</p>
+      <p role="timer" className={`text-[24px] leading-7 font-bold tabular-nums transition-colors lg:text-angka ${minutes <= 5 ? 'text-merah-teks' : ''}`}>{formatClock(remaining)}</p>
       <p role="status" className="sr-only">{[10, 5, 1].includes(minutes) && `Sisa waktu ${minutes} menit`}</p>
     </div>
   );

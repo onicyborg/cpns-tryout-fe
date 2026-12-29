@@ -44,7 +44,7 @@ export function ResetPassword() {
       {message && <Notice tone="galat">{message}</Notice>}
       <Field label="Kata sandi baru" name="password" type="password" autoComplete="new-password" hint="Minimal 8 karakter." error={fields.password} />
       <Field label="Ulangi kata sandi baru" name="repeat" type="password" autoComplete="new-password" error={fields.repeat} />
-      <Button type="submit" disabled={pending} className="w-full">{pending ? 'Sedang menyimpan…' : 'Simpan kata sandi'}</Button>
+      <Button type="submit" loading={pending} className="w-full">{pending ? 'Sedang menyimpan…' : 'Simpan kata sandi'}</Button>
     </form>
   );
 }

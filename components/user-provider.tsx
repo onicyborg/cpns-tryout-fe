@@ -6,6 +6,7 @@ import useSWR, { mutate, SWRConfig } from 'swr';
 import { ApiError, get } from '@/lib/api';
 import { StatusPage } from './status-page';
 import { Button } from './ui/button';
+import { Skeleton, SkeletonPanel, SkeletonText } from './ui/skeleton';
 
 export type User = { id: string; name: string; email: string; role: 'USER' | 'ADMIN' };
 const UserContext = createContext<User | null>(null);
@@ -23,15 +24,16 @@ const onError = (e: unknown, key: string) => {
 
 const shouldRetry = (e: unknown) => !(e instanceof ApiError) || e.status === 0 || e.status >= 500;
 
-export function UserProvider({ children }: { children: React.ReactNode }) {
+/** `menu` menampilkan kerangka dengan menu samping selama sesinya diperiksa. */
+export function UserProvider({ menu, children }: { menu?: boolean; children: React.ReactNode }) {
   return (
     <SWRConfig value={{ fetcher: get, shouldRetryOnError: shouldRetry, errorRetryCount: 5, onError }}>
-      <Gate>{children}</Gate>
+      <Gate menu={menu}>{children}</Gate>
     </SWRConfig>
   );
 }
 
-function Gate({ children }: { children: React.ReactNode }) {
+function Gate({ menu, children }: { menu?: boolean; children: React.ReactNode }) {
   const { data: user, error, mutate } = useSWR<User, ApiError>('/me');
   const signedOut = error?.status === 401;
   useEffect(() => {
@@ -48,5 +50,18 @@ function Gate({ children }: { children: React.ReactNode }) {
         <Button onClick={() => void mutate()}>Coba lagi</Button>
       </StatusPage>
     );
-  return <p role="status" className="grid min-h-dvh place-content-center text-abu">Sedang memuat…</p>;
+  if (!menu) return <p role="status" className="grid min-h-dvh place-content-center text-abu">Sedang memuat…</p>;
+  return (
+    <div role="status" className="lg:flex">
+      <span className="sr-only">Sedang memuat…</span>
+      <div aria-hidden className="h-[57px] border-b border-garis bg-kartu lg:h-dvh lg:w-64 lg:shrink-0 lg:border-0 lg:bg-malam" />
+      <div aria-hidden className="grow px-4 pt-6 lg:px-12 lg:pt-10">
+        <div className="mx-auto max-w-[1120px] space-y-5">
+          <Skeleton className="h-10 w-56" />
+          <SkeletonPanel><SkeletonText lines={4} /></SkeletonPanel>
+          <SkeletonPanel><SkeletonText lines={3} /></SkeletonPanel>
+        </div>
+      </div>
+    </div>
+  );
 }

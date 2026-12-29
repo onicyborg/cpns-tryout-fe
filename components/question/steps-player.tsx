@@ -1,18 +1,11 @@
 'use client';
 
 import { Pause, Play, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Solution } from '@/lib/types';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { VisualView } from './visual';
-
-const QUERY = '(prefers-reduced-motion: reduce)';
-const subscribe = (onChange: () => void) => {
-  const media = window.matchMedia(QUERY);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-};
-const useReducedMotion = () => useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => true);
 
 const readingTime = ({ title, detail = '' }: Solution['steps'][number]) => Math.min(7000, 1500 + 50 * (title.length + detail.length));
 
@@ -59,15 +52,15 @@ export function StepsPlayer({ visual, steps }: Solution) {
             <RotateCcw aria-hidden size={20} strokeWidth={1.75} />Ulangi
           </Button>
           <div aria-hidden className="flex grow gap-1">
-            {steps.map((_, i) => <span key={i} className={`h-1 grow rounded-full ${i < current ? 'bg-indigo' : 'bg-garis'}`} />)}
+            {steps.map((_, i) => <span key={i} className="h-1.5 grow overflow-hidden rounded-full bg-garis"><span className={`block h-full origin-left rounded-full bg-indigo transition-transform duration-400 ease-datang ${i < current ? '' : 'scale-x-0'}`} /></span>)}
           </div>
           <span className="text-kecil whitespace-nowrap text-abu">{current} dari {steps.length}</span>
         </div>
       )}
       <ol className="mt-4 space-y-3">
         {steps.map(({ title, detail }, i) => (
-          <li key={i} className={`flex gap-3 transition-opacity duration-200 ${i < current ? 'opacity-100' : 'opacity-0'}`}>
-            <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full text-kecil font-bold ${i === current - 1 ? 'bg-indigo text-putih' : 'bg-indigo-muda text-indigo'}`}>{i + 1}</span>
+          <li key={i} className={`flex gap-3 transition-[opacity,translate] duration-400 ease-datang ${i < current ? 'opacity-100' : 'translate-y-2 opacity-0'}`}>
+            <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full text-kecil font-bold transition-colors ${i === current - 1 ? 'bg-indigo-kuat text-putih' : 'bg-indigo-muda text-indigo'}`}>{i + 1}</span>
             <div>
               <p className="font-semibold">{title}</p>
               {detail && <p>{detail}</p>}

@@ -34,7 +34,7 @@ export function RichText({ children, className = 'space-y-2' }: { children: stri
       blocks.push(
         <div key={start} className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tabel">
           <table className="border-collapse text-isi">
-            <thead><tr>{head.map((c, k) => <th key={k} className="border border-garis bg-latar px-4 py-2 text-left font-semibold whitespace-nowrap">{inline(c)}</th>)}</tr></thead>
+            <thead><tr>{head.map((c, k) => <th key={k} className="border border-garis bg-lapis px-4 py-2 text-left font-semibold whitespace-nowrap">{inline(c)}</th>)}</tr></thead>
             <tbody>{rows.map((row, r) => <tr key={r}>{row.map((c, k) => <td key={k} className="border border-garis px-4 py-2 tabular-nums">{inline(c)}</td>)}</tr>)}</tbody>
           </table>
         </div>,

@@ -5,11 +5,11 @@ import type { CellImage, Visual } from '@/lib/types';
 
 type Props = { visual: Visual; step: number };
 
-const reveal = (visible: boolean) => `transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`;
+const reveal = (visible: boolean) => `transition-[opacity,translate] duration-400 ease-datang ${visible ? 'opacity-100' : 'translate-y-2 opacity-0'}`;
 /** Bagian yang sedang dibahas berwarna indigo. */
 const tone = (at: number, step: number) => (at === step ? 'text-indigo' : 'text-tinta');
 const box = 'grid place-items-center rounded-tombol border-2 font-bold tabular-nums';
-const boxTone = (at: number, step: number) => (at === step ? 'border-indigo bg-indigo-muda text-indigo' : 'border-batas/60 bg-putih');
+const boxTone = (at: number, step: number) => (at === step ? 'border-indigo bg-indigo-muda text-indigo' : 'border-batas/60 bg-kartu');
 
 /** Gambar pendamping langkah. Isinya sudah dijelaskan oleh daftar langkah, jadi disembunyikan dari pembaca layar. */
 export function VisualView({ visual, step }: Props) {
@@ -24,7 +24,7 @@ export function VisualView({ visual, step }: Props) {
     if (step === 0 || active.length) box.scrollTo({ left: right - box.clientWidth + 24, behavior });
   }, [step]);
   return (
-    <div ref={root} aria-hidden className="overflow-x-auto rounded-tombol bg-latar px-2 py-4 sm:px-4 lg:p-6">
+    <div ref={root} aria-hidden className="overflow-x-auto rounded-tombol bg-lapis px-2 py-4 sm:px-4 lg:p-6">
       <Content visual={visual} step={step} />
     </div>
   );
@@ -53,8 +53,8 @@ function Content({ visual, step }: Props) {
             {visual.rows.map((row, r) => (
               <tr key={r}>
                 {row.map((cell, c) => (
-                  <td key={c} className={`rounded-tombol border-2 ${row.length > 3 ? 'sm:min-w-14' : 'min-w-14'} ${cell.image ? 'p-1' : row.length > 3 ? 'px-1 py-2 sm:px-3' : 'px-1.5 py-2 sm:px-3'} ${row.length > 2 ? 'max-sm:text-kecil' : ''} font-bold transition-colors duration-300 ${cell.mark && cell.mark <= step ? 'border-hijau bg-hijau-muda text-hijau' : cell.at <= step ? boxTone(cell.at, step) : 'border-garis bg-putih'}`}>
-                    {cell.image ? <Crop {...cell.image} visible={cell.at <= step} small={row.length > 3} /> : <span className={reveal(cell.at <= step)}>{cell.text}</span>}
+                  <td key={c} className={`rounded-tombol border-2 ${row.length > 3 ? 'sm:min-w-14' : 'min-w-14'} ${cell.image ? 'p-1' : row.length > 3 ? 'px-1 py-2 sm:px-3' : 'px-1.5 py-2 sm:px-3'} ${row.length > 2 ? 'max-sm:text-kecil' : ''} font-bold transition-colors duration-300 ${cell.mark && cell.mark <= step ? 'border-hijau bg-hijau-muda text-hijau' : cell.at <= step ? boxTone(cell.at, step) : 'border-garis bg-kartu'}`}>
+                    {cell.image ? <Crop {...cell.image} visible={cell.at <= step} small={row.length > 3} /> : <span className={`inline-block ${reveal(cell.at <= step)}`}>{cell.text}</span>}
                   </td>
                 ))}
               </tr>
@@ -82,7 +82,7 @@ function Content({ visual, step }: Props) {
             const visible = cell.at <= step;
             const answer = cell.answer && visible;
             return (
-              <div key={i} className={`grid size-16 place-items-center rounded-tombol border-2 max-sm:size-12 ${answer ? 'border-hijau bg-hijau-muda text-hijau' : cell.answer ? 'border-dashed border-batas bg-putih' : boxTone(cell.at, step)}`}>
+              <div key={i} className={`grid size-16 place-items-center rounded-tombol border-2 max-sm:size-12 ${answer ? 'border-hijau bg-hijau-muda text-hijau' : cell.answer ? 'border-dashed border-batas bg-kartu' : boxTone(cell.at, step)}`}>
                 {visible ? <Figure {...cell} /> : cell.answer && <span className="font-bold text-abu">?</span>}
               </div>
             );
@@ -107,9 +107,9 @@ function Sequence({ visual: { terms, answer, answerAt, rows }, step }: { visual:
           key={i}
           data-at={term === '?' ? answerAt : undefined}
           style={{ gridColumn: `${i * 2 + 1} / span 2`, gridRow: 1 }}
-          className={`${box} h-12 transition-colors duration-300 ${term !== '?' ? 'border-batas/60 bg-putih' : done ? 'border-hijau bg-hijau-muda text-hijau' : 'border-dashed border-batas bg-putih'}`}
+          className={`${box} h-12 transition-colors duration-300 ${term !== '?' ? 'border-batas/60 bg-kartu' : done ? 'border-hijau bg-hijau-muda text-hijau' : 'border-dashed border-batas bg-kartu'}`}
         >
-          {done ? filled[i] : term}
+          {term === '?' && done ? <span className="block animate-balik">{filled[i]}</span> : term}
         </span>
       ))}
       {rows.map((row, r) =>
@@ -135,7 +135,7 @@ function Crop({ hash, size: [width, height], box, visible, small }: CellImage & 
   return (
     <span className={`relative mx-auto grid place-items-center sm:size-16 ${small ? 'size-12' : 'size-14'}`}>
       <span className={`absolute ${reveal(!visible)}`}>?</span>
-      <svg viewBox={box.join(' ')} className={`size-full rounded-sm ${reveal(visible)}`}>
+      <svg viewBox={box.join(' ')} className={`size-full rounded-sm bg-putih ${reveal(visible)}`}>
         {/* svg dalam memotong tepat di kotaknya, supaya panel sebelah tidak ikut terlihat kalau panelnya tidak persegi */}
         <svg x={x} y={y} width={w} height={h} viewBox={box.join(' ')}><image href={`/api/v1/images/${hash}`} width={width} height={height} /></svg>
       </svg>
@@ -146,7 +146,7 @@ function Crop({ hash, size: [width, height], box, visible, small }: CellImage & 
 function Sets({ sets, step }: { sets: { text: string; at: number }[]; step: number }) {
   return sets.reduceRight<React.ReactNode>(
     (inner, set) => (
-      <div className={`mx-auto w-fit max-w-full rounded-[28px] border-2 px-2.5 pt-2 pb-3 text-center wrap-break-word sm:px-5 sm:pb-4 transition-colors duration-300 ${set.at <= step ? `${tone(set.at, step)} ${set.at === step ? 'border-indigo bg-indigo-muda' : 'border-batas bg-putih'}` : 'border-transparent text-transparent'}`}>
+      <div className={`mx-auto w-fit max-w-full rounded-[28px] border-2 px-2.5 pt-2 pb-3 text-center wrap-break-word sm:px-5 sm:pb-4 transition-colors duration-300 ${set.at <= step ? `${tone(set.at, step)} ${set.at === step ? 'border-indigo bg-indigo-muda' : 'border-batas bg-kartu'}` : 'border-transparent text-transparent'}`}>
         <span className="block font-semibold not-last:mb-2">{set.text}</span>
         {inner}
       </div>

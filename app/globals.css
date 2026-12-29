@@ -1,32 +1,60 @@
 @import 'tailwindcss';
 
-/* Warna, huruf, dan bentuk dari brand-identity/BRAND_IDENTITY.md bagian 4–6. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Warna, huruf, dan bentuk dari brand-identity/BRAND_IDENTITY.md bagian 4–7.
+ * `putih` dan `malam*` sama di kedua tema. Yang lain punya nilai gelap di bawah.
+ * Akhiran `-kuat` untuk bidang yang ditimpa teks putih, tanpa akhiran untuk teks, garis, dan grafik.
+ */
 @theme {
   --color-*: initial;
-  --color-tinta: #1b2140;
-  --color-indigo: #3b3fbf;
-  --color-indigo-gelap: #2e3199;
-  --color-indigo-muda: #edeefa;
+  --color-putih: #ffffff;
+  --color-malam: #161b3d;
+  --color-malam-terang: #222957;
+  --color-malam-garis: #3a4279;
+  --color-malam-abu: #c3c8e6;
+  --color-malam-indigo: #a8acff;
+  --color-malam-hijau: #63d69f;
+  --color-malam-merah: #ff9fa2;
   /* Kuning khusus penanda cara cepat. */
   --color-kuning: #f5c93b;
-  --color-kuning-muda: #fff6d6;
-  --color-latar: #f7f7fc;
-  --color-putih: #ffffff;
-  --color-garis: #dddfec;
-  --color-batas: #8086a3;
-  --color-abu: #555b78;
+
+  --color-latar: #f4f5fb;
+  --color-kartu: #ffffff;
+  --color-lapis: #f0f1f9;
+  --color-garis: #dfe1ef;
+  --color-batas: #7d84a3;
+  --color-tinta: #1b2140;
+  --color-abu: #535976;
+  --color-indigo: #3b3fbf;
+  --color-indigo-kuat: #3b3fbf;
+  --color-indigo-tekan: #2e3199;
+  --color-indigo-muda: #e9eafb;
+  --color-kuning-muda: #fff4cc;
   --color-hijau: #177245;
-  --color-hijau-muda: #e6f4ec;
+  --color-hijau-kuat: #177245;
+  --color-hijau-muda: #e2f3ea;
   --color-merah: #c62f36;
-  --color-merah-muda: #fdecec;
+  --color-merah-kuat: #c62f36;
   --color-merah-teks: #b3262d;
+  --color-merah-muda: #fdeaea;
 
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 
   --text-*: initial;
-  --text-judul: 28px;
-  --text-judul--line-height: 36px;
-  --text-judul--font-weight: 700;
+  --text-layar: 72px;
+  --text-layar--line-height: 76px;
+  --text-layar--font-weight: 800;
+  --text-besar: 44px;
+  --text-besar--line-height: 52px;
+  --text-besar--font-weight: 800;
+  --text-judul: 30px;
+  --text-judul--line-height: 38px;
+  --text-judul--font-weight: 800;
+  --text-sedang: 22px;
+  --text-sedang--line-height: 30px;
+  --text-sedang--font-weight: 700;
   --text-bagian: 18px;
   --text-bagian--line-height: 26px;
   --text-bagian--font-weight: 700;
@@ -42,11 +70,76 @@
   --text-angka--font-weight: 700;
 
   --radius-*: initial;
-  --radius-tombol: 8px;
-  --radius-panel: 12px;
+  --radius-sm: 4px;
+  --radius-tombol: 10px;
+  --radius-panel: 18px;
+
+  --shadow-*: initial;
+  --shadow-angkat: 0 12px 28px -14px rgb(27 33 64 / 0.28);
+  --shadow-dialog: 0 24px 64px rgb(13 16 32 / 0.36);
+
+  --ease-datang: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-muncul: muncul 0.5s var(--ease-datang) backwards;
+  --animate-kilap: kilap 1.6s ease-in-out infinite;
+  --animate-putar: putar 0.8s linear infinite;
+  --animate-goyang: goyang 0.32s ease-in-out;
+  --animate-balik: balik 0.5s var(--ease-datang) backwards;
+
+  --animate-tumbuh: tumbuh 0.7s var(--ease-datang) backwards;
+
+  --animate-lebar: lebar 0.8s var(--ease-datang) backwards;
+
+  @keyframes lebar {
+    from { transform: scaleX(0); }
+  }
+  @keyframes tumbuh {
+    from { transform: scaleY(0); }
+  }
+  @keyframes muncul {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+  @keyframes kilap {
+    to { transform: translateX(100%); }
+  }
+  @keyframes putar {
+    to { transform: rotate(1turn); }
+  }
+  @keyframes goyang {
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  /* Ubin angka membalik ke jawabannya. */
+  @keyframes balik {
+    from { transform: perspective(400px) rotateX(-90deg); }
+  }
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --color-latar: #0d1020;
+    --color-kartu: #161a31;
+    --color-lapis: #1e2341;
+    --color-garis: #2b3156;
+    --color-batas: #727ba8;
+    --color-tinta: #eceefb;
+    --color-abu: #aab0d0;
+    --color-indigo: #a8acff;
+    --color-indigo-kuat: #5257e0;
+    --color-indigo-tekan: #4347c4;
+    --color-indigo-muda: #262b5c;
+    --color-kuning-muda: #352c10;
+    --color-hijau: #63d69f;
+    --color-hijau-kuat: #19794a;
+    --color-hijau-muda: #12352c;
+    --color-merah: #e8646a;
+    --color-merah-teks: #ff9fa2;
+    --color-merah-muda: #40202c;
+    --shadow-angkat: 0 14px 30px -14px rgb(0 0 0 / 0.7);
+  }
   body {
     @apply bg-latar text-tinta text-isi font-sans;
     /* Tanpa ini Plus Jakarta Sans menampilkan "3x" sebagai "3×". */
@@ -56,17 +149,139 @@
     cursor: pointer;
   }
   ::selection {
-    background: var(--color-indigo);
+    background: var(--color-indigo-kuat);
     color: var(--color-putih);
   }
   :focus-visible {
     outline: 2px solid var(--color-indigo);
     outline-offset: 2px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+  .bg-malam :focus-visible {
+    outline-color: var(--color-putih);
+  }
+
+  /* Dialog muncul dari bawah sedikit, dan menghilang tanpa gerak. */
+  dialog[open] {
+    animation: muncul 0.24s var(--ease-datang);
+  }
+  dialog[open]::backdrop {
+    animation: tampak 0.24s ease-out;
+  }
+
+  /* Isi lipatan membuka halus di browser yang mendukung. */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.28s var(--ease-datang), content-visibility 0.28s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@layer components {
+  /* Isi halaman datang berurutan setelah datanya siap. */
+  .susun > * {
+    animation: muncul 0.5s var(--ease-datang) backwards;
+  }
+  .susun > :nth-child(2) { animation-delay: 60ms; }
+  .susun > :nth-child(3) { animation-delay: 120ms; }
+  .susun > :nth-child(4) { animation-delay: 180ms; }
+  .susun > :nth-child(5) { animation-delay: 240ms; }
+  .susun > :nth-child(n + 6) { animation-delay: 300ms; }
+
+  /* Dipasang oleh components/motion/reveal.tsx. Tanpa JavaScript isinya langsung terlihat. */
+  [data-muncul] {
+    transition: opacity 0.7s var(--ease-datang), transform 0.7s var(--ease-datang);
+  }
+  [data-muncul='tunggu'] {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  /* Bulatan lembar jawaban: motif Jitu. Terisi saat disentuh kursor, lalu memudar pelan. */
+  .bulatan > span {
+    transition: background-color 1.4s ease-out, color 1.4s ease-out;
+  }
+  .bulatan > span:hover {
+    background-color: var(--color-malam-indigo);
+    color: var(--color-malam);
+    transition-duration: 0.05s;
+  }
+
+  /* Penggeser tanpa jalur sendiri, karena batang nilainya ada tepat di bawahnya. */
+  .geseran {
+    appearance: none;
+    background: none;
+    cursor: grab;
+  }
+  .geseran:active { cursor: grabbing; }
+  .geseran::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--color-kartu);
+    border-radius: 50%;
+    background: var(--color-indigo-kuat);
+    box-shadow: 0 2px 8px rgb(13 16 32 / 0.35);
+    transition: scale 0.15s;
+  }
+  .geseran::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--color-kartu);
+    border-radius: 50%;
+    background: var(--color-indigo-kuat);
+  }
+  .geseran:active::-webkit-slider-thumb { scale: 1.15; }
+
+  /* Layar contoh berdiri tegak saat digulir ke tengah. Browser tanpa dukungan melihatnya tegak sejak awal. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+      .tegak {
+        animation: tegak linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+      .baca::after {
+        animation: baca linear both;
+        animation-timeline: scroll(root);
+      }
     }
+  }
+}
+
+@keyframes tampak {
+  from { opacity: 0; }
+}
+@keyframes tegak {
+  from { transform: perspective(1400px) rotateX(16deg) scale(0.94); }
+}
+@keyframes baca {
+  from { transform: scaleX(0); }
+}
+/* Tema baru membuka seperti lingkaran dari tombolnya (components/theme-toggle.tsx). */
+@keyframes buka-tema {
+  from { clip-path: circle(0 at var(--tema-x) var(--tema-y)); }
+  to { clip-path: circle(var(--tema-r) at var(--tema-x) var(--tema-y)); }
+}
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: buka-tema 0.5s ease-in-out;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop, ::details-content, ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
