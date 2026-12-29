@@ -13,7 +13,7 @@ export type Category = { code: string; name: string; subtest: Subtest };
 
 type Timed = { text: string; at: number };
 export type Visual =
-  | { type: 'sequence'; terms: string[]; answer: string; answerAt: number; rows: { from: number; span: number; labels: Timed[] }[] }
+  | { type: 'sequence'; terms: string[]; answer: string | string[]; answerAt: number; rows: { from: number; span: number; every?: number; labels: Timed[] }[] }
   | { type: 'lines'; lines: (Timed & { note?: string })[] }
   | { type: 'table'; head: string[]; rows: (Timed & { mark?: number })[][] }
   | { type: 'chain'; nodes: Timed[] }

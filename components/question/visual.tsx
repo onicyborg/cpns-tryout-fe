@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import type { Visual } from '@/lib/types';
 
 type Props = { visual: Visual; step: number };
@@ -10,8 +13,18 @@ const boxTone = (at: number, step: number) => (at === step ? 'border-indigo bg-i
 
 /** Gambar pendamping langkah. Isinya sudah dijelaskan oleh daftar langkah, jadi disembunyikan dari pembaca layar. */
 export function VisualView({ visual, step }: Props) {
+  const root = useRef<HTMLDivElement>(null);
+  // Gambar yang lebih lebar dari layar ikut bergeser, supaya bagian yang sedang dibahas selalu terlihat.
+  useEffect(() => {
+    const box = root.current!;
+    if (box.scrollWidth <= box.clientWidth) return;
+    const active = [...box.querySelectorAll(`[data-at="${step}"]`)].map((el) => el.getBoundingClientRect().right);
+    const right = active.length ? Math.max(...active) - box.getBoundingClientRect().left + box.scrollLeft : 0;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (step === 0 || active.length) box.scrollTo({ left: right - box.clientWidth + 24, behavior });
+  }, [step]);
   return (
-    <div aria-hidden className="overflow-x-auto rounded-tombol bg-latar p-4 lg:p-6">
+    <div ref={root} aria-hidden className="overflow-x-auto rounded-tombol bg-latar p-4 lg:p-6">
       <Content visual={visual} step={step} />
     </div>
   );
@@ -81,23 +94,30 @@ function Content({ visual, step }: Props) {
 
 function Sequence({ visual: { terms, answer, answerAt, rows }, step }: { visual: Extract<Visual, { type: 'sequence' }>; step: number }) {
   const all = terms.includes('?') ? terms : [...terms, '?'];
+  const answers = [answer].flat();
+  const filled = all.map((term, i) => (term === '?' ? answers[all.slice(0, i).filter((t) => t === '?').length] : term) ?? '?');
   const done = step >= answerAt;
+  const long = all.length > 8;
+  // Setengah kotak selebar isinya yang terpanjang, supaya angka besar tidak bertumpuk di layar kecil.
+  const half = Math.max(long ? 13 : 14, ...filled.map((t) => t.length * 5 + 4), ...rows.flatMap((r) => r.labels.map((l) => (l.text.length * 7 + 4) / (r.span * 2))));
   return (
-    <div className="mx-auto grid w-fit gap-x-1 sm:gap-x-3" style={{ gridTemplateColumns: `repeat(${all.length * 2}, minmax(16px, 28px))` }}>
+    <div className={`mx-auto grid w-fit gap-x-0.5 ${long ? 'sm:gap-x-1' : 'sm:gap-x-3'}`} style={{ gridTemplateColumns: `repeat(${all.length * 2}, minmax(${half}px, ${Math.max(28, half)}px))` }}>
       {all.map((term, i) => (
         <span
           key={i}
+          data-at={term === '?' ? answerAt : undefined}
           style={{ gridColumn: `${i * 2 + 1} / span 2`, gridRow: 1 }}
           className={`${box} h-12 transition-colors duration-300 ${term !== '?' ? 'border-batas/60 bg-putih' : done ? 'border-hijau bg-hijau-muda text-hijau' : 'border-dashed border-batas bg-putih'}`}
         >
-          {term === '?' && done ? answer : term}
+          {done ? filled[i] : term}
         </span>
       ))}
       {rows.map((row, r) =>
         row.labels.map((label, i) => (
           <span
             key={`${r}-${i}`}
-            style={{ gridColumn: `${(row.from + i) * 2 + 2} / span ${row.span * 2}`, gridRow: r + 2 }}
+            data-at={label.at}
+            style={{ gridColumn: `${(row.from + i * (row.every ?? row.span)) * 2 + 2} / span ${row.span * 2}`, gridRow: r + 2 }}
             className={`mt-1 text-center text-kecil font-bold ${reveal(label.at <= step)} ${label.at === step ? 'text-indigo' : 'text-abu'}`}
           >
             <span className="block h-2 rounded-b-sm border-x-2 border-b-2 border-current opacity-60" />
