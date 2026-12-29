@@ -160,7 +160,7 @@ function ExamScreen({ exam }: { exam: Exam }) {
             <Button variant="kedua" onClick={() => go(after)}>Lewatkan<span className="max-sm:sr-only"> soal ini</span></Button>
           </div>
           {complete && <p role="status" className="mt-4">Semua soal sudah dijawab. Periksa lagi kalau perlu, lalu tekan “Selesai ujian”.</p>}
-          <p className="mt-4 text-kecil text-abu lg:hidden">Web latihan, bukan situs BKN</p>
+          <p className="mt-4 text-center text-kecil text-abu lg:hidden">Web latihan, bukan situs BKN</p>
         </div>
         <aside aria-label="Nomor soal" className="max-lg:hidden">
           {showNumbers ? (

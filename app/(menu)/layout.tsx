@@ -18,7 +18,7 @@ export default function MenuLayout({ children }: { children: React.ReactNode }) 
         </header>
         <div className="flex min-h-[calc(100dvh-57px)] min-w-0 grow flex-col px-4 pt-6 pb-24 lg:min-h-dvh lg:px-12 lg:pt-10 lg:pb-8">
           <main id="isi" tabIndex={-1} className="mx-auto w-full max-w-[1120px] grow outline-none">{children}</main>
-          <footer className="mx-auto mt-12 w-full max-w-[1120px] text-kecil text-abu">
+          <footer className="mx-auto mt-12 w-full max-w-[1120px] text-center text-kecil text-balance text-abu">
             Jitu adalah web latihan, bukan situs BKN atau instansi pemerintah.
           </footer>
         </div>

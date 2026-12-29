@@ -163,9 +163,9 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className={`${wrap} flex flex-wrap items-center justify-between gap-4 py-8 text-kecil text-abu`}>
-        <p>Jitu adalah web latihan, bukan situs BKN atau instansi pemerintah.</p>
-        <nav aria-label="Bagian halaman di kaki" className="-mx-2 flex flex-wrap">
+      <footer className={`${wrap} flex flex-col items-center gap-2 py-8 text-center text-kecil text-abu`}>
+        <p className="text-balance">Jitu adalah web latihan, bukan situs BKN atau instansi pemerintah.</p>
+        <nav aria-label="Bagian halaman di kaki" className="flex flex-wrap justify-center">
           {[...NAV, ['atas', 'Ke atas']].map(([id, label]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded-tombol px-2 font-semibold hover:text-indigo">{label}</a>)}
         </nav>
       </footer>
