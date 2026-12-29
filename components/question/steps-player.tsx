@@ -41,7 +41,7 @@ export function StepsPlayer({ visual, steps }: Solution) {
     <div ref={root}>
       <VisualView visual={visual} step={current} />
       {!reduced && (
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-4 flex items-center gap-3 max-sm:flex-wrap">
           {!finished && (
             <Button variant="kedua" onClick={() => setPlaying(!playing)}>
               {playing ? <Pause aria-hidden size={20} strokeWidth={1.75} /> : <Play aria-hidden size={20} strokeWidth={1.75} />}
@@ -51,7 +51,7 @@ export function StepsPlayer({ visual, steps }: Solution) {
           <Button variant="kedua" onClick={() => { setStep(0); setPlaying(true); }}>
             <RotateCcw aria-hidden size={20} strokeWidth={1.75} />Ulangi
           </Button>
-          <div aria-hidden className="flex grow gap-1">
+          <div aria-hidden className="flex min-w-20 grow gap-1">
             {steps.map((_, i) => <span key={i} className="h-1.5 grow overflow-hidden rounded-full bg-garis"><span className={`block h-full origin-left rounded-full bg-indigo transition-transform duration-400 ease-datang ${i < current ? '' : 'scale-x-0'}`} /></span>)}
           </div>
           <span className="text-kecil whitespace-nowrap text-abu">{current} dari {steps.length}</span>

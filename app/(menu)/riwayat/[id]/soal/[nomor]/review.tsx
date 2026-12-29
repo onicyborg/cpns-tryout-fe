@@ -18,9 +18,9 @@ export function TryoutReview({ id, position, all }: { id: string; position: numb
   const link = (to: number | undefined, label: string, variant: ButtonVariant) =>
     to ? <Link href={`/riwayat/${id}/soal/${to}${all ? '?semua=1' : ''}`} className={buttonClass(variant)}>{label}</Link> : <span className="min-w-28" />;
   const move = index >= 0 && list.length > 1 && (
-    <nav aria-label="Pindah soal" className="flex items-center justify-between gap-4">
+    <nav aria-label="Pindah soal" className="flex items-center justify-between gap-4 max-[360px]:flex-wrap max-[360px]:gap-2">
       {link(list[index - 1], 'Sebelumnya', 'kedua')}
-      <span className="text-kecil whitespace-nowrap text-abu">{index + 1} dari {list.length}</span>
+      <span className="text-center text-kecil whitespace-nowrap text-abu max-[360px]:order-first max-[360px]:w-full">{index + 1} dari {list.length}</span>
       {link(list[index + 1], 'Berikutnya', 'utama')}
     </nav>
   );

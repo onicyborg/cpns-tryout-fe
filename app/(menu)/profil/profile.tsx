@@ -60,7 +60,7 @@ function NameForm() {
       <h2 className="text-bagian">Data diri</h2>
       {saved && <Notice tone="berhasil">Namamu sudah disimpan.</Notice>}
       {message && <Notice tone="galat">{message}</Notice>}
-      <Field label="Nama" name="name" autoComplete="name" defaultValue={name} error={fields.name} />
+      <Field key={name} label="Nama" name="name" autoComplete="name" defaultValue={name} error={fields.name} />
       <Field label="Email" name="email" type="email" value={email} disabled hint="Email tidak bisa diganti." />
       <Button type="submit" loading={pending}>{pending ? 'Sedang menyimpan…' : 'Simpan nama'}</Button>
     </form>

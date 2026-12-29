@@ -7,10 +7,12 @@ const src = (hash: string) => `/api/v1/images/${hash}`;
 // Gambar soal berupa SVG dan WebP dari API yang butuh cookie, jadi tidak lewat pengoptimal Next.
 /* eslint-disable @next/next/no-img-element */
 export function QuestionBody({ body, images }: Pick<QuestionContent, 'body' | 'images'>) {
+  // Sebagian gambar memuat pilihannya sekaligus, jadi di HP butuh ruang lebih tinggi supaya terbaca.
+  const height = hasPictures(images) ? 'max-sm:h-40' : 'max-sm:h-56';
   return (
     <div className="space-y-4 text-soal">
       <RichText>{body}</RichText>
-      {images.body.map(({ hash }) => <img key={hash} src={src(hash)} alt="Gambar soal" className="h-56 w-full rounded-tombol border border-garis bg-putih object-contain object-left p-3 max-sm:h-40" />)}
+      {images.body.map(({ hash }) => <img key={hash} src={src(hash)} alt="Gambar soal" className={`h-56 w-full rounded-tombol border border-garis bg-putih object-contain object-left p-3 ${height}`} />)}
     </div>
   );
 }
