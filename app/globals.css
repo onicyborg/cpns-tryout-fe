@@ -82,6 +82,7 @@
 
   --ease-datang: cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-muncul: muncul 0.5s var(--ease-datang) backwards;
+  --animate-tampak: tampak 0.35s ease-out backwards;
   --animate-kilap: kilap 1.6s ease-in-out infinite;
   --animate-putar: putar 0.8s linear infinite;
   --animate-goyang: goyang 0.32s ease-in-out;
@@ -141,9 +142,6 @@
     --color-merah-teks: #ff9fa2;
     --color-merah-muda: #40202c;
     --shadow-angkat: 0 14px 30px -14px rgb(0 0 0 / 0.7);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
   }
   /* Halaman di belakang dialog tidak ikut tergulir. */
   html:has(dialog[open]) {

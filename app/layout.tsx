@@ -1,6 +1,7 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import './globals.css';
 import { NavProgress } from '@/components/nav-progress';
+import { SmoothScroll } from '@/components/smooth-scroll';
 import { sessionScript } from '@/lib/session-script';
 import { themeScript } from '@/lib/theme-script';
 import type { Metadata, Viewport } from 'next';
@@ -15,13 +16,12 @@ export const viewport: Viewport = { themeColor: '#161B3D' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // Skrip di <head> menambah atribut di <html> sebelum React berjalan.
-    // data-scroll-behavior membuat pindah halaman tetap langsung ke atas, walaupun gulir di dalam halaman halus.
-    <html lang="id" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="id" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: sessionScript }} />
       </head>
-      <body><NavProgress />{children}</body>
+      <body><NavProgress /><SmoothScroll />{children}</body>
     </html>
   );
 }

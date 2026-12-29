@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { Bubbles } from '@/components/bubbles';
 import { AccountLinks } from '@/components/landing/account-links';
 import { MiniExam } from '@/components/landing/mini-exam';
-import { Puzzle } from '@/components/landing/puzzle';
 import { Race } from '@/components/landing/race';
 import { ScoreLab } from '@/components/landing/score-lab';
+import { Stage } from '@/components/landing/stage';
 import { StepsDemo } from '@/components/landing/steps-demo';
 import { Subtests } from '@/components/landing/subtests';
 import { Logo } from '@/components/logo';
@@ -58,16 +58,16 @@ export default function LandingPage() {
       </header>
 
       <main id="isi">
-        <section className={`${wrap} pt-10 pb-20 lg:pt-14 lg:pb-28`}>
-          <div className="susun grid items-end gap-6 lg:grid-cols-[1fr_340px] lg:gap-14">
+        <section className={`${wrap} pt-9 pb-20 lg:pt-12 lg:pb-28`}>
+          <div className="susun">
             <h1 className="text-layar tracking-[-0.03em] text-balance max-lg:text-[56px] max-lg:leading-[60px] max-sm:text-[38px] max-sm:leading-[43px]">Latihan SKD yang menunjukkan cara menjawabnya.</h1>
-            <div>
-              <p className="text-soal">Simulasi 110 soal dalam 100 menit, dengan langkah tiap soal dan cara cepatnya.</p>
-              <Link href="/daftar" className={buttonClass('utama', 'mt-5 min-h-13 px-6 max-sm:w-full masuk:hidden')}>Daftar dengan kode undangan</Link>
-              <Link href="/beranda" prefetch={false} className={buttonClass('utama', 'mt-5 min-h-13 px-6 max-sm:w-full not-masuk:hidden')}>Lanjutkan latihanmu</Link>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+              <p className="max-w-[52ch] text-soal">Simulasi 110 soal dalam 100 menit, dengan langkah tiap soal dan cara cepatnya.</p>
+              <Link href="/daftar" className={buttonClass('utama', 'min-h-13 px-6 max-sm:w-full masuk:hidden')}>Daftar dengan kode undangan</Link>
+              <Link href="/beranda" prefetch={false} className={buttonClass('utama', 'min-h-13 px-6 max-sm:w-full not-masuk:hidden')}>Lanjutkan latihanmu</Link>
             </div>
           </div>
-          <div className="mt-9 lg:mt-11"><Puzzle /></div>
+          <div className="mt-8 lg:mt-9"><Stage /></div>
         </section>
 
         <section id="simulasi" className="scroll-mt-16 border-t border-garis bg-kartu py-20 lg:py-28">
