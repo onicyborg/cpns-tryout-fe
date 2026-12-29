@@ -132,8 +132,8 @@ function Sequence({ visual: { terms, answer, answerAt, rows }, step }: { visual:
 function Sets({ sets, step }: { sets: { text: string; at: number }[]; step: number }) {
   return sets.reduceRight<React.ReactNode>(
     (inner, set) => (
-      <div className={`mx-auto w-fit max-w-full rounded-[28px] border-2 px-5 pt-2 pb-4 text-center transition-colors duration-300 ${set.at <= step ? `${tone(set.at, step)} ${set.at === step ? 'border-indigo bg-indigo-muda' : 'border-batas bg-putih'}` : 'border-transparent text-transparent'}`}>
-        <span className="mb-2 block font-semibold">{set.text}</span>
+      <div className={`mx-auto w-fit max-w-full rounded-[28px] border-2 px-2.5 pt-2 pb-3 text-center wrap-break-word sm:px-5 sm:pb-4 transition-colors duration-300 ${set.at <= step ? `${tone(set.at, step)} ${set.at === step ? 'border-indigo bg-indigo-muda' : 'border-batas bg-putih'}` : 'border-transparent text-transparent'}`}>
+        <span className="block font-semibold not-last:mb-2">{set.text}</span>
         {inner}
       </div>
     ),
