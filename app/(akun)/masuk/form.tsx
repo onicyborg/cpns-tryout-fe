@@ -16,7 +16,8 @@ function returnPath() {
   if (!value?.startsWith('/')) return '/beranda';
   try {
     const url = new URL(value, window.location.origin);
-    return url.origin === window.location.origin ? url.pathname + url.search : '/beranda';
+    // Alamat lengkap, karena "/..//situs-lain" menyisakan "//situs-lain" kalau hanya diambil jalurnya.
+    return url.origin === window.location.origin ? url.href : '/beranda';
   } catch {
     // Misalnya "//", yang tidak bisa dibaca sebagai alamat.
     return '/beranda';
