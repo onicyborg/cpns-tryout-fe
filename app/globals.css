@@ -49,6 +49,8 @@
 @layer base {
   body {
     @apply bg-latar text-tinta text-isi font-sans;
+    /* Tanpa ini Plus Jakarta Sans menampilkan "3x" sebagai "3×". */
+    font-variant-ligatures: no-contextual;
   }
   button:not(:disabled), summary, select, label:has(input:not(:disabled)) {
     cursor: pointer;
