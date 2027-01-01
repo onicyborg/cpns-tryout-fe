@@ -32,12 +32,14 @@ export type Example = {
   explanation?: string;
   solution?: Solution;
 };
-export type Material = { summary: string; tips: { when: string; do: string; example?: string }[]; examples: Example[]; explanation: string; traps: string[] };
+/** Satu pokok bahasan materi. Tiap soal menunjuk tepat satu topik. */
+export type Topic = { id: string; group: string; title: string; body: string; tip: string };
+export type Material = { summary: string; tips: { when: string; do: string; example?: string }[]; examples: Example[]; explanation: string; traps: string[]; topics?: Topic[] };
 
 export type Review = QuestionContent & {
   code: string;
   category: Category;
-  material: Material | null;
+  topic: Topic | null;
   revised: boolean;
   answerKey: Letter | null;
   weights: Record<Letter, number> | null;

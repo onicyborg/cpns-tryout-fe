@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import useSWR from 'swr';
@@ -17,7 +17,7 @@ import { liftClass, Panel } from '@/components/ui/panel';
 import { Skeleton, SkeletonPanel, SkeletonText } from '@/components/ui/skeleton';
 import { CATEGORY_ICONS } from '@/lib/category-icons';
 import { SUBTESTS } from '@/lib/format';
-import type { Category, Example, Material, Subtest } from '@/lib/types';
+import type { Category, Example, Material, Subtest, Topic } from '@/lib/types';
 
 type Data = Category & { content: Material | null; activePractice: string | null };
 
@@ -102,7 +102,10 @@ function Content({ code, name, subtest, content, activePractice, next }: Data & 
             <div id="contoh" className="space-y-5">
               {content.examples.map((example, i) => <ExamplePanel key={i} example={example} title={content.examples.length > 1 ? `Contoh ${i + 1}` : 'Contoh'} />)}
             </div>
-            <div id="penjelasan"><Fold title="Penjelasan lengkap"><RichText className="space-y-3">{content.explanation}</RichText></Fold></div>
+            <div id="penjelasan" className="space-y-5">
+              <Fold title="Gambaran umum"><RichText className="space-y-3">{content.explanation}</RichText></Fold>
+              {[...new Set(content.topics?.map((t) => t.group))].map((group) => <TopicGroup key={group} group={group} topics={content.topics!.filter((t) => t.group === group)} />)}
+            </div>
             <div id="jebakan"><Fold title="Jebakan umum"><ul className="list-disc space-y-2 pl-5">{content.traps.map((t) => <li key={t}><RichText>{t}</RichText></li>)}</ul></Fold></div>
           </>
         ) : (
@@ -122,6 +125,28 @@ function Content({ code, name, subtest, content, activePractice, next }: Data & 
     </>
   );
 }
+
+const TopicGroup = ({ group, topics }: { group: string; topics: Topic[] }) => (
+  <Panel>
+    <h2 className="mb-2 text-sedang">{group}</h2>
+    <ul className="divide-y divide-garis">
+      {topics.map(({ id, title, body, tip }) => (
+        <li key={id}>
+          <details className="group">
+            <summary className="flex min-h-12 list-none items-center justify-between gap-4 rounded-tombol py-2 font-semibold transition-colors group-open:text-indigo hover:text-indigo [&::-webkit-details-marker]:hidden">
+              {title}
+              <ChevronDown aria-hidden size={20} strokeWidth={2} className="shrink-0 text-abu transition-[rotate] duration-200 group-open:rotate-180" />
+            </summary>
+            <div className="max-w-[75ch] space-y-3 pt-1 pb-5">
+              <RichText className="space-y-3">{body}</RichText>
+              <div className="rounded-tombol bg-kuning-muda px-4 py-3"><RichText>{`**Cara cepat:** ${tip}`}</RichText></div>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  </Panel>
+);
 
 const ExamplePanel = ({ example: { body, options, answer, weights, explanation, solution }, title }: { example: Example; title: string }) => (
   <Panel>

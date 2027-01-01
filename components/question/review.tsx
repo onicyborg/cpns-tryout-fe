@@ -16,7 +16,7 @@ type Props = { review: Review; answer: Letter | null; label: string; tag?: React
 
 /** Urutan PRD F8.1: soal, jawaban, langkah, cara cepat, jebakan, materi, sumber. */
 export function ReviewView({ review, answer, label, tag, below }: Props) {
-  const { category, material, weights, explanation, steps, quickTip, trap, source, revised, code } = review;
+  const { topic, weights, explanation, steps, quickTip, trap, source, revised, code } = review;
   return (
     <div className="susun grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)] lg:grid-rows-[auto_1fr]">
       <div className="space-y-4">
@@ -43,22 +43,12 @@ export function ReviewView({ review, answer, label, tag, below }: Props) {
           {explanation && <div className={steps ? 'mt-5 border-t border-garis pt-5' : ''}><RichText className="space-y-3">{explanation}</RichText></div>}
           {!steps && !explanation && <p className="text-abu">Pembahasan soal ini masih disusun. Sementara itu, pakai cara cepat dan penjelasan materi di bawah.</p>}
         </Panel>
-        {(quickTip || material) && (
-          <QuickTip>
-            {quickTip ? <RichText>{quickTip}</RichText> : <Tips tips={material!.tips} />}
-          </QuickTip>
-        )}
+        {(quickTip || topic) && <QuickTip><RichText>{quickTip ?? topic!.tip}</RichText></QuickTip>}
         {trap && <Panel><h2 className="mb-2 text-sedang">Jebakan</h2><RichText>{trap}</RichText></Panel>}
-        {material && <Fold title={`Penjelasan materi: ${category.name}`}><RichText className="space-y-3">{material.explanation}</RichText></Fold>}
+        {topic && <Fold key={code} open title={`Penjelasan materi: ${topic.title}`}><RichText className="space-y-3">{topic.body}</RichText></Fold>}
       </div>
       {/* Di HP tombolnya ada setelah pembahasan, di laptop tepat di bawah soal. */}
       {below && <div>{below}</div>}
     </div>
   );
 }
-
-const Tips = ({ tips }: { tips: { when: string; do: string }[] }) => (
-  <ul className="space-y-2">
-    {tips.map((tip) => <li key={tip.when}><strong>{tip.when}:</strong> {tip.do}</li>)}
-  </ul>
-);
